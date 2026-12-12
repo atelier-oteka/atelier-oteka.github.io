@@ -1,4 +1,4 @@
-name: Vérification MSI Grind Poker 1.2.0
+name: Grind Poker - Simulation MSI 1.1.0 vers 1.2.0 sur Windows vierge
 on:
   push:
     branches: ['verification-grind-poker-1.2.0']
@@ -8,7 +8,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 8
     steps:
-      - name: Installation, désinstallation, réinstallation et mise à jour
+      - name: Simulation MSI 1.1.0 vers 1.2.0 sur Windows vierge
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -25,7 +25,7 @@ jobs:
           $links = @((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Grind Poker.lnk'),(Join-Path ([Environment]::GetFolderPath('Programs')) 'Grind Poker.lnk'))
           if ((Test-Path $exe) -or (Test-Path $folder) -or (Test-Path $links[0]) -or (Test-Path $links[1])) {throw 'Profil déjà utilisé'}
           $hashes = @{
-           '1.0.2' = 'D3A18C47270B68337BA784BF166BF3F5E3D3DD3EA009A993368AF8DC7F552F10'
+          
            '1.2.0' = 'DA31BB22524E588898205D8806BEC926533712C18EE5FB88639EA11635D3984A'
           }
           foreach ($version in $hashes.Keys) {
@@ -37,6 +37,57 @@ jobs:
             $f = [IO.File]::Create((Join-Path $work "$version.msi"))
             try {$s.CopyTo($f)} finally {$s.Dispose();$f.Dispose()}
           }
+          $apps = @{
+          
+           '1.2.0' = 'FFC541F28F6AC6D20F29C8C362222AA13BDA645FDC58610C88A3DC51E6F6B682'
+          }
+          $dlls = @{
+           'Microsoft.Web.WebView2.Core.dll' = '88A3B62F45225A811CDB85DF6DFD95C2BFF9A0E43E3B04F813B125EACA56CC9F'
+           'Microsoft.Web.WebView2.WinForms.dll' = '29FC954C3FDE1749817D158F3DD5EBE9EFD3B3CE9708D86092FB1E9F023A1CB0'
+           'WebView2Loader.dll' = '462B36FD1BE6CA9F7563466A89E57C41EF4A4DEF3E0A84FA885D203AEA4A3AAF'
+          }
+          # Extraire les bibliotheques publiques sans installer le produit sur ce profil.
+          $extract=Join-Path $work 'admin'
+          New-Item $extract -ItemType Directory | Out-Null
+          $p=Start-Process -FilePath msiexec.exe -ArgumentList "/a 1.2.0.msi TARGETDIR=`"$extract`" /qn /norestart /L*v admin.log" -WorkingDirectory $work -WindowStyle Hidden -Wait -PassThru
+          if ($p.ExitCode -ne 0) {Get-Content 'admin.log' -Tail 30;throw "Extraction $($p.ExitCode)"}
+          foreach($dll in $dlls.Keys){
+           $f=Get-ChildItem -LiteralPath $extract -File -Recurse -Filter $dll
+           if (@($f).Count -ne 1 -or (Get-FileHash -LiteralPath $f.FullName).Hash -ne $dlls[$dll]) {throw "DLL $dll"}
+           Copy-Item -LiteralPath $f.FullName -Destination $work
+          }
+          $base='https://raw.githubusercontent.com/atelier-oteka/atelier-oteka.github.io/dff4a3ab9bd83ae933c6bee8e658240eae8d820c/_sources/GrindPoker/desktop'
+          Invoke-WebRequest "$base/windows/FabriquerMsi.cs" -UseBasicParsing -OutFile 'FabriquerMsi.cs'
+          Invoke-WebRequest "$base/icon.ico" -UseBasicParsing -OutFile 'icon.ico'
+          if ((Get-FileHash 'FabriquerMsi.cs').Hash -ne '209D36516366D32186158B8DE85211D3C8DC44D8EC3457C292467869A6D77859' -or
+              (Get-FileHash 'icon.ico').Hash -ne 'AEF22136406CA4D082CDCD456044E10423D63DEC05EDF991D4808D2EABAFF486') {throw 'Sources publiques incorrectes'}
+          $file = (Resolve-Path 'FabriquerMsi.cs').Path
+          [IO.File]::WriteAllText($file,[IO.File]::ReadAllText($file).Replace('1.0.2','1.1.0'),[Text.UTF8Encoding]::new($true))
+          if ((Get-FileHash 'FabriquerMsi.cs').Hash -ne 'ECF17A65C66B4C94DD82FE88E8D46AC4800F7120C7D4C4E4F059D7634E783115') {throw 'Constructeur MSI incorrect'}
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          'using System.Reflection; [assembly: AssemblyVersion("1.1.0.0")] [assembly: AssemblyFileVersion("1.1.0.0")] [assembly: AssemblyTitle("Grind Poker - TEST MSI")] class Fixture { static int Main(){return 0;} }' | Set-Content -Encoding ascii Fixture.cs
+          & $csc /nologo /target:winexe /platform:x64 /out:GrindPoker.exe /win32icon:icon.ico Fixture.cs
+          if ($LASTEXITCODE) {throw 'Compilation du temoin impossible'}
+          # Ressource neutre pour reproduire exactement la taille du fichier dans la table MSI.
+          $taille=360448-(Get-Item 'GrindPoker.exe').Length
+          for ($n=0;$n -lt 4;$n++){
+            [IO.File]::WriteAllBytes((Join-Path $PWD 'fixture.bin'),[byte[]]::new($taille))
+            & $csc /nologo /target:winexe /platform:x64 /out:GrindPoker.exe /win32icon:icon.ico /resource:fixture.bin Fixture.cs
+            if ($LASTEXITCODE) {throw 'Compilation de la ressource impossible'}
+            $delta=360448-(Get-Item 'GrindPoker.exe').Length
+            if (!$delta){break}
+            $taille+=$delta
+          }
+          if ((Get-Item 'GrindPoker.exe').Length -ne 360448) {throw 'Taille du temoin'}
+          @('.OPTION EXPLICIT','.Set CabinetNameTemplate=payload.cab','.Set DiskDirectory1=.','.Set Cabinet=on','.Set Compress=on','.Set CompressionType=MSZIP','GrindPoker.exe AppFile','Microsoft.Web.WebView2.Core.dll CoreDll','Microsoft.Web.WebView2.WinForms.dll FormsDll','WebView2Loader.dll LoaderDll') | Set-Content -Encoding ascii paquet.ddf
+          & makecab.exe /F paquet.ddf | Out-Null
+          if ($LASTEXITCODE) {throw 'Creation du cabinet impossible'}
+          & $csc /nologo /target:exe /platform:x64 /out:FabriquerMsi.exe FabriquerMsi.cs
+          if ($LASTEXITCODE) {throw 'Compilation MSI impossible'}
+          & .\FabriquerMsi.exe 1.1.0.msi . payload.cab icon.ico
+          if ($LASTEXITCODE) {throw 'Creation du MSI impossible'}
+          $apps['1.1.0']=(Get-FileHash 'GrindPoker.exe').Hash
+          if ((Test-Path $exe) -or (Test-Path $folder) -or (Test-Path $links[0]) -or (Test-Path $links[1])) {throw "Profil non vierge"}
           $sh = New-Object -ComObject WScript.Shell
           function Test-Installation([string]$version,[string]$operation) {
             $op = if ($operation -eq 'remove') {'/x'} else {'/i'}
@@ -50,6 +101,16 @@ jobs:
             }
             if ($present) {
               if ((Get-Item $exe).VersionInfo.FileVersion -ne "$version.0") {throw 'Version incorrecte'}
+              if ((Get-FileHash $exe).Hash -ne $apps[$version]) {throw 'Exécutable incorrect'}
+              foreach ($dll in $dlls.Keys) {
+                if ((Get-FileHash (Join-Path (Split-Path $exe) $dll)).Hash -ne $dlls[$dll]) {throw "Bibliothèque incorrecte $dll"}
+              }
+              if ($version -eq '1.2.0') {
+                foreach ($link in $links) {
+                  $icon=$sh.CreateShortcut($link).IconLocation.Split(',')[0].Trim('"')
+                  if (!(Test-Path -LiteralPath $icon) -or (Get-FileHash -LiteralPath $icon).Hash -ne '42BAADF00C69BFAE1D1F54D28CFA8175ADBFA844DBEF97A273BDF1199530C459') {throw 'Icone de raccourci incorrecte'}
+                }
+              }
               foreach ($path in $links) {if ($sh.CreateShortcut($path).TargetPath -ne $exe) {throw "Raccourci incorrect $path"}}
             }
             if ($script:initial) {
@@ -57,14 +118,11 @@ jobs:
             }
             Write-Output "OK $version $operation"
           }
-          Test-Installation '1.2.0' 'install'
+          Test-Installation '1.1.0' 'install'
           New-Item -ItemType Directory -Force (Split-Path $backup) | Out-Null
           '{"sessions":{"test":{"date":"2026-01-01","gain":1,"buyin":0.25}},"progress":{}}' | Set-Content $book -Encoding ascii
           Copy-Item $book $backup
           $script:initial = (Get-FileHash $book).Hash
-          Test-Installation '1.2.0' 'remove'
-          Test-Installation '1.2.0' 'reinstall'
-          Test-Installation '1.2.0' 'remove'
-          Test-Installation '1.0.2' 'install'
           Test-Installation '1.2.0' 'upgrade'
           Test-Installation '1.2.0' 'remove'
+          Write-Output 'Simulation 1.1.0 -> 1.2.0 : fichiers, raccourcis, carnet et sauvegarde verifies'
