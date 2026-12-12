@@ -14,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("GrindPoker")]
 [assembly: AssemblyCompany("L'Atelier d'Oteka")]
 [assembly: AssemblyProduct("GrindPoker")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 
 internal sealed class GrindPoker : Form {
     const string Origin = "https://127.0.0.1";
@@ -39,7 +39,7 @@ internal sealed class GrindPoker : Form {
     }
 
     GrindPoker() {
-        Text = "Grind Poker"; Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        Text = "Grind Poker " + Application.ProductVersion; Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         MinimumSize = new Size(760, 520); WindowState = FormWindowState.Maximized;
         view.Dock = DockStyle.Fill; Controls.Add(view); Shown += Initialize;
     }
@@ -64,19 +64,80 @@ internal sealed class GrindPoker : Form {
     }
 
     Dictionary<string, object> Parse(string text) {
-        var result = json.DeserializeObject(text) as Dictionary<string, object>;
+        Dictionary<string, object> result;
+        try { result = json.DeserializeObject(text) as Dictionary<string, object>; }
+        catch (ArgumentException ex) { throw new InvalidDataException("JSON illisible", ex); }
+        catch (InvalidOperationException ex) { throw new InvalidDataException("JSON illisible", ex); }
         if (result == null) throw new InvalidDataException();
         return result;
     }
 
-    void Save(string text) {
-        Parse(text);
+    static bool IsAmount(object value) {
+        return (value is int || value is long || value is decimal || value is double)
+            && Convert.ToDouble(value) >= 0 && Convert.ToDouble(value) < 90071992547409d;
+    }
+
+    void ValidateNotebook(string text) {
+        var data = Parse(text);
+        object field;
+        if (data.Count > 0 && !data.ContainsKey("sessions") && !data.ContainsKey("progress"))
+            throw new InvalidDataException();
+        if (data.TryGetValue("sessions", out field)) {
+            var sessions = field as Dictionary<string, object>;
+            if (sessions == null) throw new InvalidDataException();
+            foreach (var value in sessions.Values) {
+                var row = value as Dictionary<string, object>;
+                DateTime date;
+                if (row == null || !row.TryGetValue("date", out field)
+                    || !DateTime.TryParseExact(field as string, "yyyy-MM-dd",
+                        System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out date)
+                    || !row.TryGetValue("buyin", out field) || !IsAmount(field)
+                    || !row.TryGetValue("gain", out field) || !IsAmount(field))
+                    throw new InvalidDataException();
+            }
+        }
+        if (data.TryGetValue("progress", out field)) {
+            var progress = field as Dictionary<string, object>;
+            if (progress == null) throw new InvalidDataException();
+            if (!progress.TryGetValue("ecole", out field)) return;
+            var school = field as Dictionary<string, object>;
+            if (school == null) throw new InvalidDataException();
+            foreach (string key in new[]{"coursFaits","erreursQ","erreursMains"})
+                if (school.TryGetValue(key, out field) && !(field is object[])) throw new InvalidDataException();
+            if (!school.TryGetValue("entrainement", out field)) return;
+            var training = field as Dictionary<string, object>;
+            if (training == null) throw new InvalidDataException();
+            if (!training.TryGetValue("_prog", out field)) return;
+            var stats = field as Dictionary<string, object>;
+            if (stats == null) throw new InvalidDataException();
+            foreach (string key in new[]{"recent","evals","misses"})
+                if (stats.TryGetValue(key, out field) && !(field is object[])) throw new InvalidDataException();
+            foreach (string key in new[]{"days","cats","free"})
+                if (stats.TryGetValue(key, out field) && !(field is Dictionary<string, object>)) throw new InvalidDataException();
+        }
+    }
+
+    void Save(string text, bool restoring = false) {
+        ValidateNotebook(text);
         Directory.CreateDirectory(folder);
         string temp = Path.Combine(folder, Guid.NewGuid() + ".tmp");
         try {
             File.WriteAllText(temp, text, Utf8);
-            if (File.Exists(Notebook)) File.Replace(temp, Notebook, null);
-            else File.Move(temp, Notebook);
+            if (File.Exists(Notebook)) {
+                string previous = null;
+                if (restoring) {
+                    Directory.CreateDirectory(Backups);
+                    previous = Path.Combine(Backups, NewBackupName());
+                    try { ReadJson(Notebook); }
+                    catch (InvalidDataException) { previous = Path.Combine(folder, "illisible-" + Guid.NewGuid() + ".json"); }
+                }
+                File.Replace(temp, Notebook, previous);
+                if (previous != null) {
+                    try { File.SetLastWriteTimeUtc(previous, DateTime.UtcNow); }
+                    catch (IOException) { /* La copie existe déjà. */ }
+                    catch (UnauthorizedAccessException) { /* Conserver sa date d’origine. */ }
+                }
+            } else File.Move(temp, Notebook);
         } finally { if (File.Exists(temp)) File.Delete(temp); }
     }
 
@@ -85,16 +146,23 @@ internal sealed class GrindPoker : Form {
         return new DirectoryInfo(Backups).GetFiles("carnet-*.json").OrderByDescending(f => f.LastWriteTimeUtc).ThenByDescending(f => f.Name).ToArray();
     }
 
+    static string NewBackupName() {
+        return "carnet-" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss.fffffff") + "-" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".json";
+    }
+
     string Backup() {
+        ReadJson(Notebook);
         Directory.CreateDirectory(Backups);
-        string name = "carnet-" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss.fffffff") + "-" + Guid.NewGuid().ToString("N").Substring(0, 6) + ".json";
-        File.Copy(Notebook, Path.Combine(Backups, name), false);
+        string name = NewBackupName();
+        string path = Path.Combine(Backups, name);
+        File.Copy(Notebook, path, false);
+        File.SetLastWriteTimeUtc(path, DateTime.UtcNow);
         foreach (var old in Copies().Skip(20)) old.Delete();
         return name;
     }
 
     string ReadJson(string path) {
-        string text = File.ReadAllText(path, Utf8); Parse(text); return text;
+        string text = File.ReadAllText(path, Utf8); ValidateNotebook(text); return text;
     }
 
     void Serve(object sender, CoreWebView2WebResourceRequestedEventArgs e) {
@@ -116,6 +184,8 @@ internal sealed class GrindPoker : Form {
                 try { result = ReadJson(Notebook); } catch (FileNotFoundException) {} catch (DirectoryNotFoundException) {}
                 break;
             case "PUT /api/donnees":
+                // Ne jamais remplacer automatiquement un carnet devenu illisible depuis son ouverture.
+                if (File.Exists(Notebook)) ReadJson(Notebook);
                 using (var reader = new StreamReader(req.Content, Utf8)) Save(reader.ReadToEnd());
                 if (DateTime.UtcNow - lastBackup >= TimeSpan.FromMinutes(15)) {
                     try { Backup(); lastBackup = DateTime.UtcNow; }
@@ -136,7 +206,10 @@ internal sealed class GrindPoker : Form {
                 }
                 var copy = Copies().FirstOrDefault(f => f.Name == name);
                 if (copy == null) throw new FileNotFoundException();
-                result = ReadJson(copy.FullName); Save(result); break;
+                result = ReadJson(copy.FullName);
+                Save(result, true);
+                lastBackup = DateTime.UtcNow;
+                break;
             default: code = 404; break;
             }
         } catch (FileNotFoundException) { code = 404; } catch (Exception) { code = 500; }

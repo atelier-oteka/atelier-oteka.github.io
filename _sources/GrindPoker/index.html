@@ -208,7 +208,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
 .acts .fold{background:#5b6a62}.acts .call{background:#2f6fb5}.acts .raise{background:#1f8a55}.acts .allin{background:#b53a3a}
 .acts button.good{outline:3px solid #7dffb6;outline-offset:2px}.acts button.bad{outline:3px solid #ff8a8a;outline-offset:2px;opacity:.7}
 @media (max-width:520px){.seat{width:70px}.av{width:30px;height:30px;font-size:12px}.nm{font-size:10px}.pc.sm{width:24px;height:34px;font-size:11px}.herocards .pc{width:36px;height:50px;font-size:16px}.ring{width:44px;height:44px}.ptable{aspect-ratio:4/3.8}.herocards{top:68%}.s0{top:93%}.center{margin-top:-18%}.s1,.s2{left:10%}.s4,.s5{left:90%}}
-/* ---- Niveau et progression ---- */
+.ptable{margin-top:30px}
+.turn{margin-top:24px}
+@media(min-width:521px) and (max-height:820px){
+ .ptable{height:clamp(280px,54vh,394px);aspect-ratio:auto;margin-top:27px}
+ .av{width:29px;height:29px}.ring{width:45px;height:45px}
+ .herocards .pc{height:46px;width:34px;font-size:16px}
+ .herocards{top:72%}.center{gap:3px}.turn{margin-top:22px;font-size:14px}
+ .acts button{padding:10px 6px;font-size:14px}
+ #t-box{padding:10px 16px}
+}
 .hero-lv{display:flex;gap:16px;align-items:center}.hero-lv>div:last-child{flex:1;min-width:0}
 .lvbadge{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 24px var(--mono);color:#1c1604;background:radial-gradient(circle at 35% 30%,#f7e2a4,#d9a93f);box-shadow:0 0 0 4px var(--felt2),0 6px 16px -6px #0008}
 .lvbadge.big2{width:84px;height:84px;font-size:30px}
@@ -222,7 +231,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
 <div class="app">
  <!-- Navigation principale : barre latérale (desktop) ou barre d'onglets (mobile) -->
  <aside class="side">
-  <div class="brand">Grind Poker<small>Winamax · tournois 6-max</small></div>
+  <div class="brand">Grind Poker<small>6-max · v1.0.2</small></div>
   <nav class="menu" id="menu" aria-label="Sections">
    <button data-v="accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
    <button data-v="tournois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Tournois</button>
@@ -235,6 +244,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
  </aside>
 
  <main class="content">
+  <div id="storage-error" class="alert bad" hidden role="alert">
+   <strong>Carnet illisible</strong>
+   <p>Les écritures sont suspendues. Sélectionne une sauvegarde ou réessaie la lecture.</p>
+   <button class="btn" onclick="location.reload()">Réessayer</button>
+  </div>
   <!-- ===== ACCUEIL ===== -->
   <section class="view" id="v-accueil">
    <div class="card herocard">
@@ -271,10 +285,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
       <button type="button" data-r="out" aria-pressed="true">Hors argent</button><button type="button" data-r="itm" aria-pressed="false">Dans l'argent</button><button type="button" data-r="ft" aria-pressed="false">Table finale</button><button type="button" data-r="win" aria-pressed="false">Victoire</button></div></div>
      <label class="full">Main à revoir (optionnel)<textarea id="m" rows="2" placeholder="Position, tapis en BB, cartes, action à chaque street"></textarea></label>
      <div class="row full"><button class="btn main" id="f-save">Enregistrer le tournoi</button><button type="button" class="btn" id="f-cancel" hidden>Annuler</button></div>
+      <div class="full alert" id="gain-check" hidden role="group" aria-label="Vérifier le gain">
+       <p>Tu as saisi un gain hors des places payées. Quel résultat faut-il enregistrer ?</p>
+       <div class="row"><button id="gain-itm" class="btn" type="button">Place payée</button><button id="gain-prime" class="btn" type="submit">Prime seule</button></div>
+      </div>
     </form>
    </div>
    <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>Historique</h2><button class="btn" id="csv" hidden>Exporter en CSV</button></div><div class="tw"><table><thead><tr><th>Date</th><th>Heure</th><th>Tournoi</th><th>Buy-in</th><th>Gain</th><th>Net</th><th>Place</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div>
-   <div class="card" id="sauv-card" hidden><h2>Sauvegardes</h2>
+   <div class="card" id="sauv-card" hidden><h2>Sauvegardes</h2><p>Une restauration remplace les tournois et la progression. Une copie de l’état précédent est conservée.</p>
     <p class="mute">Tes données sont dans <b>%APPDATA%\GrindPoker\carnet.json</b>. Une copie datée est prise automatiquement (au plus une par quart d'heure, vingt conservées).</p>
     <div class="row"><button class="btn" id="sauv-now">Sauvegarder maintenant</button></div>
     <div class="tw" style="margin-top:10px"><table><thead><tr><th>Copie</th><th>Taille</th><th></th></tr></thead><tbody id="sauv-list"></tbody></table></div></div>
@@ -346,8 +364,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
    </div>
    <div class="card">
     <h2>Mon niveau</h2>
-    <div class="hero-lv" id="hero-lv"></div>
-    <p class="mute">Score sur tes 100 dernières décisions à la table : 60 % justesse + 40 % décisions justes en 10 s ou moins. L'évaluation (20 décisions, tous thèmes, chrono 10 s) donne un bilan ponctuel.</p>
+    <div class="hero-lv" id="hero-lv"></div><p id="free-accuracy"></p>
+    <p class="mute">Score sur tes 100 dernières décisions chronométrées à la table (ancien historique conservé) : 60 % justesse + 40 % décisions justes en 10 s ou moins. L'évaluation (20 décisions, tous thèmes, chrono 10 s) donne un bilan ponctuel.</p>
    </div>
    <div class="grid2">
     <div class="card"><h2>Progression (14 jours)</h2><div class="legend"><span><i style="background:var(--felt)"></i>Décisions justes</span><span><i style="background:var(--gold)"></i>Justes en ≤ 10 s</span></div>
@@ -387,7 +405,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;bo
 // useCap(nom) renvoie la même interface dans les trois cas.
 // =====================================================================
 const CLE_LOCALE='grind-poker-carnet';
-let MODE_STOCKAGE='local';
+let MODE_STOCKAGE='local',lectureBloquee=false,restauration=false;
 function carnetLocal(){
  let carnet={sessions:{},progress:{}};const abonnes={};
  // Lecture : fichier du logiciel d'abord, puis stockage du navigateur
@@ -397,16 +415,23 @@ function carnetLocal(){
    try{
     const r=await fetch('api/donnees',{cache:'no-store'});
     if(r.ok && (natif || (r.headers.get('content-type')||'').includes('json'))){
-     const d=await r.json();MODE_STOCKAGE='api';return d;
+     MODE_STOCKAGE='api';
+     return await r.json();
     }
-    if(natif && r.status!==404)throw Error('Carnet indisponible');
-   }catch(err){if(natif)throw err}
+    if(natif && (r.status!==404||location.origin==='https://127.0.0.1'))throw Error('Carnet indisponible');
+   }catch(err){
+    if(natif||MODE_STOCKAGE==='api'){MODE_STOCKAGE='api';throw err}
+   }
   }
  return JSON.parse(localStorage.getItem(CLE_LOCALE))||{};
  };
- const pret=lire().then(d=>{carnet={sessions:d.sessions||{},progress:d.progress||{}}});
+ const pret=lire().then(d=>{
+  if(!d||typeof d!=='object'||Array.isArray(d))throw Error('Carnet illisible');
+  carnet={...d,sessions:d.sessions||{},progress:d.progress||{}};
+ });
  let file=pret.catch(()=>{});
  const modifier=(collection,id,valeur)=>{
+  if(restauration||lectureBloquee)return Promise.reject(Error('Écriture suspendue'));
   const operation=file.then(async()=>{
    await pret;
    const docs={...carnet[collection]};
@@ -425,7 +450,11 @@ function carnetLocal(){
   get:async()=>{await pret;const d=(carnet[c]||{})[id];return{exists:!!d,data:d}},
   set:v=>modifier(c,id,v),
   delete:()=>modifier(c,id,undefined)}};
- return{doc,collection:c=>({onSnapshot:f=>{(abonnes[c]??=[]).push(f);pret.then(()=>emettre(c)).catch(()=>toast('Lecture du carnet impossible. Rouvre l’application pour réessayer.'))}})}}
+ return {doc,pret,attendre:()=>file,collection:c=>({onSnapshot:f=>{
+  (abonnes[c]??=[]).push(f);
+  return pret.then(()=>emettre(c));
+ }})};
+}
 // Export de fichier hors claude.ai : téléchargement classique (WebView2 et navigateurs)
 const telechargementLocal={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();return{status:'saved'}}};
 function useCap(nom){
@@ -667,7 +696,7 @@ const DRILLS={
  11:[['SB, tout le monde passe, 30 BB, tu as 94s. BB très agressive.',['Jeter','Limper'],0,'Contre une BB agressive, limper se fait attaquer : fold.'],
   ['SB face à une ouverture BTN, tu as QQ.',['3-bet','Payer'],0,'3-bet pour la value et pour isoler.'],
   ['SB face à une ouverture CO, tu as 76s.',['Jeter le plus souvent','Payer'],0,'Payer en SB = hors position, souvent à 3 : fold.'],
-  ['SB 10 BB, tout le monde passe, tu as K4o.',['Tapis','Jeter'],0,'SB contre BB à 10 BB : range de push très large.']],
+  ['SB 10 BB, tout le monde passe, tu as K4o.',['Tapis','Jeter'],parse(PUSH['10 BB – SB (vs BB)']).has('K4o')?0:1,'Dans la grille à 10 BB en petite blinde, les rois dépareillés commencent à K5o.']],
 };
 
 // ===== Petits utilitaires =====
@@ -731,26 +760,39 @@ const RES={out:'Hors argent',itm:'Dans l\'argent',ft:'Table finale',win:'Victoir
 // Date locale AAAA-MM-JJ (évite le décalage UTC autour de minuit)
 const localDay=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 let db=null,list=[];
-$('d').value=localDay();
+$('d').value=$('d').max=localDay();
 $('ladder').innerHTML=LEVELS.map((l,i)=>`<tr><td>${eur(l)}</td><td>${i?eur(l*UP):'départ'}</td><td>${i?eur(l*DOWN):'25,00 € (pause)'}</td><td>${eur(l*SESSION_BI)}</td></tr>`).join('');
 
-const net=r=>r.gain-r.buyin;
+const centimes=v=>Math.round(v*100);
+const netCents=r=>centimes(r.gain)-centimes(r.buyin);
+const net=r=>netCents(r)/100;
 const chrono=()=>[...list].sort((a,b)=>(a.date+(a.heure||'')).localeCompare(b.date+(b.heure||''))||a.id.localeCompare(b.id));
-// Rejoue les tournois : bankroll, palier (avec hystérésis) et points de la courbe
-function replay(sorted){let br=START,lv=0;const pts=[START];
- for(const r of sorted){br+=net(r);pts.push(br);
-  while(lv<LEVELS.length-1&&br>=LEVELS[lv+1]*UP)lv++;
-  while(lv>0&&br<LEVELS[lv]*DOWN)lv--;}
- return{br,lv,pts}}
+function replay(sorted){
+ let solde=centimes(START),lv=0;
+ const pts=[START],today=localDay();
+ for(const r of sorted){
+  if(r.date>today)continue;
+  solde+=netCents(r);
+  pts.push(solde/100);
+  while(lv<LEVELS.length-1&&solde>=centimes(LEVELS[lv+1])*UP)lv++;
+  while(lv>0&&solde<centimes(LEVELS[lv])*DOWN)lv--;
+ }
+ return{br:solde/100,lv,pts};
+}
 let PERIOD=0;
-// Tournois de la période choisie (0 = tout)
-const inPeriod=()=>{if(!PERIOD)return list;const d=new Date();d.setDate(d.getDate()-PERIOD+1);const from=localDay(d);return list.filter(r=>r.date>=from)};
-function group(key){const m={};inPeriod().forEach(r=>{const k=key(r);(m[k]??={n:0,net:0,bi:0});m[k].n++;m[k].net+=net(r);m[k].bi+=r.buyin});return m}
+function inPeriod(){
+ const d=new Date(),today=localDay(d);
+ d.setDate(d.getDate()-PERIOD+1);
+ const from=PERIOD?localDay(d):'';
+ return list.filter(r=>r.date>=from&&r.date<=today);
+}
+function group(key){const m={};inPeriod().forEach(r=>{const k=key(r);(m[k]??={n:0,net:0,bi:0});m[k].n++;m[k].net+=netCents(r);m[k].bi+=centimes(r.buyin)});return m}
 const slot=h=>{if(!h)return'Non renseigné';const x=+h.slice(0,2);return x<6?'Nuit (0h-6h)':x<12?'Matin (6h-12h)':x<18?'Après-midi (12h-18h)':'Soirée (18h-24h)'};
 const isWin=r=>r.res?r.res!=='out':r.gain>0;
 
 function render(){
- const s=chrono(),{br,lv,pts}=replay(s),n=s.length;
+ const historique=chrono(),today=localDay(),s=historique.filter(r=>r.date<=today);
+ const {br,lv,pts}=replay(s),n=s.length;
  const limTxt=br<25?'Pause / revue':eur(LEVELS[lv]);
  $('br').textContent=$('side-br').textContent=eur(br);
  $('lim').textContent=limTxt;$('side-lim').textContent='Limite '+limTxt;
@@ -759,7 +801,7 @@ function render(){
  $('progtxt').textContent=next?`Encore ${eur(Math.max(0,next-br))} pour passer à ${eur(LEVELS[lv+1])} · seuil ${eur(next)} · max ${eur(LEVELS[lv]*SESSION_BI)} par session`:'Palier maximum atteint';
 
  // Indicateurs
- const bi=s.reduce((a,r)=>a+r.buyin,0),tot=s.reduce((a,r)=>a+net(r),0);
+ const bi=s.reduce((a,r)=>a+centimes(r.buyin),0),tot=s.reduce((a,r)=>a+netCents(r),0);
  $('k-n').firstChild.textContent=n;$('k-roi').firstChild.textContent=bi?pct(tot/bi*100):'—';
  $('k-itm').firstChild.textContent=n?pct(s.filter(isWin).length/n*100):'—';
  $('k-ft').firstChild.textContent=s.filter(r=>r.res==='ft'||r.res==='win').length;
@@ -767,12 +809,12 @@ function render(){
  $('k-week').firstChild.textContent=s.filter(r=>r.date>=monS).length+' / '+WEEK_GOAL;
 
  // Alertes
- const al=[],today=localDay(),days={};
- s.forEach(r=>days[r.date]=(days[r.date]||0)+net(r));
+ const al=[],days={};
+ s.forEach(r=>days[r.date]=(days[r.date]||0)+netCents(r));
  const dk=Object.keys(days).sort();let streak=0;for(let i=dk.length-1;i>=0&&days[dk[i]]<0;i--)streak++;
  if(br<25)al.push(['bad','Bankroll sous 25 € : pause et revue des mains avant de rejouer.']);
  if(streak>=3)al.push(['bad',`${streak} sessions perdantes d'affilée : fais une pause aujourd'hui.`]);
- const spent=s.filter(r=>r.date===today).reduce((a,r)=>a+r.buyin,0);
+ const spent=s.filter(r=>r.date===today).reduce((a,r)=>a+centimes(r.buyin),0)/100;
  if(spent>=LEVELS[lv]*SESSION_BI)al.push(['','Plafond de session atteint aujourd\'hui ('+eur(spent)+' engagés).']);
  const prev=replay(s.slice(0,-1)).lv;
  if(n&&lv>prev)al.push(['ok','Palier franchi : tu peux jouer '+eur(LEVELS[lv])+' (en mélange au début).']);
@@ -786,9 +828,9 @@ function render(){
 
  // Historique
  const tb=$('rows');tb.innerHTML='';
- if(!n)tb.innerHTML='<tr><td colspan="8" class="mute">Aucun tournoi pour l\'instant.</td></tr>';
- [...s].reverse().forEach(r=>{const tr=document.createElement('tr'),v=net(r);
-  [r.date,r.heure||'',r.type,eur(r.buyin),eur(r.gain),(v>=0?'+':'')+eur(v),r.note||''].forEach((x,i)=>{const td=document.createElement('td');td.textContent=x;if(i==5)td.className=v>=0?'p':'n';tr.appendChild(td)});
+ if(!historique.length)tb.innerHTML='<tr><td colspan="8" class="mute">Aucun tournoi pour l\'instant.</td></tr>';
+ [...historique].reverse().forEach(r=>{const tr=document.createElement('tr'),v=net(r);
+  [r.date+(r.date>today?' · à corriger':''),r.heure||'',r.type,eur(r.buyin),eur(r.gain),(v>=0?'+':'')+eur(v),r.note||''].forEach((x,i)=>{const td=document.createElement('td');td.textContent=x;if(i==5)td.className=v>=0?'p':'n';tr.appendChild(td)});
   const td=document.createElement('td'),ed=document.createElement('button');ed.className='x';ed.textContent='✎';ed.title='Modifier ce tournoi';ed.setAttribute('aria-label','Modifier');ed.onclick=()=>editSession(r);td.appendChild(ed);
   const b=document.createElement('button');b.className='x';b.textContent='✕';b.title='Supprimer ce tournoi';b.setAttribute('aria-label','Supprimer');
   b.onclick=async()=>{if(b.dataset.c){b.disabled=true;try{await db.doc('sessions/'+r.id).delete();toast('Tournoi supprimé')}catch{b.disabled=false;toast('Suppression impossible. Réessaie.')}}else{b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.c;b.textContent='✕'},3000)}};
@@ -800,7 +842,7 @@ function render(){
  hs.forEach(r=>{const d=document.createElement('div');d.className='hand';d.textContent=`${r.date} · ${r.type} — ${r.main}`;$('hands').appendChild(d)})
 }
 function fillGroup(id,m){const e=Object.entries(m);
- $(id).innerHTML=e.length?e.map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td class="${v.net>=0?'p':'n'}">${(v.net>=0?'+':'')+eur(v.net)}</td><td>${v.bi?pct(v.net/v.bi*100):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Pas encore de données.</td></tr>'}
+ $(id).innerHTML=e.length?e.map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td class="${v.net>=0?'p':'n'}">${(v.net>=0?'+':'')+eur(v.net/100)}</td><td>${v.bi?pct(v.net/v.bi*100):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="mute">Pas encore de données.</td></tr>'}
 
 // Courbe SVG avec seuils de palier
 function drawChart(pts){
@@ -829,7 +871,7 @@ function recommend(s,streak){const box=$('reco'),n=s.length,out=[];
  if(s.filter(r=>r.main).length>=3)out.push([2,'Postflop de base','Tu as plusieurs mains notées : relis les bases postflop.']);
  if(!out.length)out.push([L.length,'Quiz final','Stats correctes : valide le quiz final avant de monter de palier.']);
  render_reco(box,out)}
-function render_reco(box,out){if(!out.length)return;box.className='';box.innerHTML='';box.style.display='grid';box.style.gap='8px';
+function render_reco(box,out){if(!out.length){box.textContent='Les conseils apparaîtront selon tes résultats et tes exercices.';return}box.className='';box.innerHTML='';box.style.display='grid';box.style.gap='8px';
  out.slice(0,3).forEach(([c,t,why])=>{const d=document.createElement('div');d.className='alert ok';const b=document.createElement('button');b.className='linkbtn';
   if(c==='train'){b.textContent='Entraînement : '+(CATS[t]||t);b.onclick=()=>{go('entrainement');$('t-modes').querySelector('[data-m="weak"]').click()}}
   else{b.textContent=(c<L.length?'Cours '+(c+1)+' : ':'')+t;b.onclick=()=>go('ecole',c)}
@@ -838,18 +880,28 @@ function render_reco(box,out){if(!out.length)return;box.className='';box.innerHT
 // Choix du résultat (boutons segmentés)
 let resVal='out';
 function choisirResultat(r){resVal=r;for(const b of $('res').children)b.setAttribute('aria-pressed',b.dataset.r===r)}
-$('res').onclick=e=>{const b=e.target.closest('button');if(b)choisirResultat(b.dataset.r)};
+$('res').onclick=e=>{const b=e.target.closest('button');if(b){choisirResultat(b.dataset.r);$('gain-check').hidden=true}};
 
 // Modification : remplit le formulaire avec le tournoi choisi
 let editId=null;
-function editSession(r){editId=r.id;$('d').value=r.date;$('h').value=r.heure||'';$('t').value=r.type;$('b').value=r.buyin;$('g').value=r.gain;$('n').value=r.note||'';$('m').value=r.main||'';
+function editSession(r){$('gain-check').hidden=true;editId=r.id;$('d').value=r.date;$('h').value=r.heure||'';$('t').value=r.type;$('b').value=r.buyin;$('g').value=r.gain;$('n').value=r.note||'';$('m').value=r.main||'';
  choisirResultat(r.res||(r.gain>0?'itm':'out'));
  $('f-title').textContent='Modifier le tournoi du '+r.date;$('f-save').textContent='Mettre à jour';$('f-cancel').hidden=false;$('f').scrollIntoView({block:'center'})}
-function endEdit(){editId=null;choisirResultat('out');$('f-title').textContent='Ajouter un tournoi';$('f-save').textContent='Enregistrer le tournoi';$('f-cancel').hidden=true;['n','m'].forEach(k=>$(k).value='');$('g').value=0}
+function endEdit(){editId=null;$('gain-check').hidden=true;choisirResultat('out');$('f-title').textContent='Ajouter un tournoi';$('f-save').textContent='Enregistrer le tournoi';$('f-cancel').hidden=true;['n','m'].forEach(k=>$(k).value='');$('g').value=0}
 $('f-cancel').onclick=endEdit;
-// Ajout ou mise à jour d'un tournoi
-$('f').onsubmit=async e=>{e.preventDefault();if(!db)return toast('Stockage indisponible dans cette vue');const v=id=>$(id).value,id=editId||Date.now().toString(36),was=editId;
- if($('f-save').disabled)return;$('f-save').disabled=true;
+$('f').oninput=()=>{$('gain-check').hidden=true};
+$('gain-itm').onclick=()=>{choisirResultat('itm');$('f').requestSubmit()};
+
+$('f').onsubmit=async e=>{
+ e.preventDefault();
+ if(!db||lectureBloquee||restauration||$('f-save').disabled)return;
+ const v=id=>$(id).value,id=editId||Date.now().toString(36),was=editId;
+ if(v('d')>localDay())return toast('Choisis une date passée ou celle du jour.');
+ if(+v('g')>0&&resVal==='out'&&e.submitter!==$('gain-prime')){
+  $('gain-check').hidden=false;$('gain-itm').focus();return;
+ }
+ $('gain-check').hidden=true;
+ $('f-save').disabled=true;
  try{await db.doc('sessions/'+id).set({date:v('d'),heure:v('h'),type:v('t'),buyin:+v('b'),gain:+v('g'),res:resVal,note:v('n'),main:v('m')});
   endEdit();toast(was?'Tournoi mis à jour':'Tournoi enregistré')}
   catch(err){toast('Échec de l\'enregistrement : '+(err.message||err.code))}finally{$('f-save').disabled=false}};
@@ -861,12 +913,71 @@ useCap('downloads').then(dl=>{if(!dl)return;$('csv').hidden=false;$('csv').oncli
  try{const res=await dl.save({filename:'grind-poker-tournois-'+localDay()+'.csv',data:'\ufeff'+rows.map(r=>r.map(esc).join(';')).join('\r\n')});if(res.status==='saved')toast('Export enregistré')}
  catch(err){if(err.code!=='cancelled'&&err.code!=='declined')toast('Export impossible : '+(err.message||err.code))}}});
 // Sauvegardes du logiciel Windows : liste, copie à la demande, restauration
-function initSauvegardes(){setTimeout(()=>{if(MODE_STOCKAGE!=='api')return;$('sauv-card').hidden=false;listerSauvegardes();
- $('sauv-now').onclick=()=>fetch('api/sauvegarder',{method:'POST'}).then(r=>r.ok?toast('Sauvegarde créée'):toast('Rien à sauvegarder pour l\'instant')).then(listerSauvegardes)},800)}
-function listerSauvegardes(){fetch('api/sauvegardes',{cache:'no-store'}).then(r=>r.json()).then(l=>{const tb=$('sauv-list');tb.innerHTML=l.length?'':'<tr><td colspan="3" class="mute">Aucune copie pour l\'instant.</td></tr>';
- l.forEach(x=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${x.date}</td><td>${Math.max(1,Math.round(x.taille/1024))} Ko</td><td></td>`;const b=document.createElement('button');b.className='x';b.textContent='Restaurer';
-  b.onclick=()=>{if(b.dataset.c){fetch('api/restaurer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom:x.nom})}).then(r=>{if(r.ok)location.reload();else toast('Restauration impossible')})}else{b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.c;b.textContent='Restaurer'},3000)}};
-  tr.lastChild.appendChild(b);tb.appendChild(tr)})}).catch(()=>{})}
+function erreurCarnet(){
+ lectureBloquee=true;
+ $('storage-error').hidden=false;
+ $('side-br').textContent=$('br').textContent='—';
+ $('side-lim').textContent='Carnet indisponible';
+ $('menu').inert=true;
+ go('tournois');
+ for(const card of $('v-tournois').querySelectorAll('.card'))card.hidden=true;
+ if(MODE_STOCKAGE==='api')initSauvegardes();
+}
+function initSauvegardes(){
+ if(MODE_STOCKAGE!=='api')return;
+ $('sauv-card').hidden=false;
+ $('sauv-now').hidden=lectureBloquee;
+ $('sauv-now').onclick=async()=>{
+  $('sauv-now').disabled=true;
+  try{
+   await db.attendre();
+   const r=await fetch('api/sauvegarder',{method:'POST'});
+   if(!r.ok)throw Error();
+   toast('Sauvegarde créée');
+   await listerSauvegardes();
+  }catch{toast('Copie impossible. Vérifie le carnet et l’espace disponible.')}
+  finally{$('sauv-now').disabled=false}
+ };
+ listerSauvegardes();
+}
+async function restaurerCopie(nom){
+ if(restauration)return;
+ restauration=true;
+ document.querySelector('.app').inert=true;
+ try{
+  await db.attendre();
+  const r=await fetch('api/restaurer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom})});
+  if(!r.ok)throw Error();
+  location.reload();
+ }catch{
+  restauration=false;
+  document.querySelector('.app').inert=false;
+  toast('Restauration impossible. Choisis une autre copie ou réessaie.');
+ }
+}
+async function listerSauvegardes(){
+ const tb=$('sauv-list');
+ try{
+  const r=await fetch('api/sauvegardes',{cache:'no-store'});
+  if(!r.ok)throw Error();
+  const copies=await r.json();
+  tb.replaceChildren();
+  if(!copies.length)tb.insertRow().insertCell().textContent='Aucune copie disponible.';
+  for(const copie of copies){
+   const tr=tb.insertRow();
+   tr.insertCell().textContent=copie.date;
+   tr.insertCell().textContent=Math.max(1,Math.round(copie.taille/1024))+' Ko';
+   const bouton=document.createElement('button');
+   bouton.className='x';bouton.textContent='Restaurer';
+   bouton.onclick=()=>{
+    if(bouton.dataset.confirmer)return restaurerCopie(copie.nom);
+    bouton.dataset.confirmer='1';bouton.textContent='Confirmer ?';
+    setTimeout(()=>{delete bouton.dataset.confirmer;bouton.textContent='Restaurer'},4000);
+   };
+   tr.insertCell().appendChild(bouton);
+  }
+ }catch{tb.replaceChildren();tb.insertRow().insertCell().textContent='Liste indisponible. Réessaie la lecture.'}
+}
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2400)}
 
 // =====================================================================
@@ -874,9 +985,17 @@ function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout
 // =====================================================================
 let done=new Set(store.get('coursFaits',[]));
 const nav=$('nav'),main=$('lesson'),EXTRA=['Quiz final','Révision'];
-// Sauvegarde de la progression dans le stockage de l'application (synchronisée entre appareils)
-function syncProgress(){if(!db)return;clearTimeout(syncProgress.t);syncProgress.t=setTimeout(()=>{
-  db.doc('progress/ecole').set({coursFaits:[...done],erreursQ:[...errs],erreursMains:errHands,entrainement:tstats}).catch(()=>toast('Progression non enregistrée. Vérifie le stockage.'))},600)}
+// Regrouper les changements d’une même décision avant de les mettre en file.
+function syncProgress(){
+ if(!db||lectureBloquee||restauration||syncProgress.pending)return;
+ syncProgress.pending=true;
+ queueMicrotask(()=>{
+  syncProgress.pending=false;
+  if(lectureBloquee||restauration)return;
+  const snapshot={coursFaits:[...done],erreursQ:[...errs],erreursMains:errHands,entrainement:tstats};
+  db.doc('progress/ecole').set(structuredClone(snapshot)).catch(()=>toast('Progression non enregistrée. Vérifie le stockage.'));
+ });
+}
 function updateBadges(){
  [...nav.children].forEach((b,k)=>b.textContent=k<L.length?(done.has(k)?'✓ ':'')+L[k].t:k===L.length?EXTRA[0]:EXTRA[1]+` (${errs.size+errHands.length})`);
  $('progtxt2').textContent=`${done.size}/${L.length} cours terminés`;$('progbar').style.width=done.size/L.length*100+'%'}
@@ -920,7 +1039,7 @@ const PUSH10={UTG:PUSH['10 BB – UTG'],HJ:'22+, A2s+, A5o+, K8s+, KTo+, Q9s+, Q
 function prefPlan(st,pos,sit,opt={}){
  const deepish=st==='deep'||st==='mid';
  if(sit==='none'){
-  if(pos==='BB')return{acts:[],def:'Check',tip:'Tout le monde a passé ou limpé jusqu\'à toi : tu vois le flop gratuitement.'};
+  if(pos==='BB')return{acts:[],def:'Main terminée',tip:'Tout le monde a passé. Tu gagnes le pot sans jouer le flop.'};
   if(deepish)return{acts:[['Relancer (2-2,2 BB)',OPEN[Object.keys(OPEN).find(k=>k.startsWith(pos))]]],def:'Jeter',tip:'Premier à parler : relance ou jette, jamais de limp.'};
   if(st==='short')return{acts:[['Tapis',PUSH15[pos]]],def:'Jeter',tip:'Entre 12 et 20 BB : tapis direct avec ces mains. Relancer puis te coucher te coûterait trop cher.'};
   return{acts:[['Tapis',PUSH10[pos]]],def:'Jeter',tip:'Sous 12 BB : tapis ou jeter, rien d\'autre.'}}
@@ -975,23 +1094,37 @@ function tstat(mode,ok,ms){const x=tstats[mode]??={ok:0,tot:0,day:'',today:0};x.
 const rnd=a=>a[Math.random()*a.length|0];
 // Chrono de décision : barre qui se vide ; à zéro, la réponse compte comme ratée
 let CHRONO=+store.get('chrono',10);
+function visibleDecision(box){
+ if(document.hidden||box.closest('[hidden],[inert]'))return false;
+ const a=box.querySelector('.acts,.opts'),cards=box.querySelector('.herocards');
+ if(!a||!a.offsetWidth||a.dataset.done)return false;
+ const bounds=a.getBoundingClientRect(),nav=document.querySelector('.side');
+ const bottom=getComputedStyle(nav).position==='fixed'?nav.getBoundingClientRect().top:innerHeight;
+ return bounds.top>=0&&bounds.bottom<=bottom+0.5&&bounds.left>=0&&bounds.right<=innerWidth+.5&&(!cards||cards.getBoundingClientRect().top>=0);
+}
+function montrerDecision(box){
+ if(!box.closest('[hidden]')&&(!visibleDecision(box)||box.getBoundingClientRect().top<0))box.scrollIntoView({block:'start',behavior:'instant'});
+ box.clock?.refresh();
+}
 function decisionClock(box,seconds,paint,onTimeout){
  box.clock?.stop();
  let elapsed=0,started=null,timer=null;
  const duration=()=>elapsed+(started===null?0:performance.now()-started);
  function pause(){elapsed=duration();started=null;clearInterval(timer);timer=null}
- function tick(){const left=Math.max(0,seconds*1000-duration());paint(left);if(left===0)onTimeout()}
+ function tick(){if(!visibleDecision(box)){pause();return}const left=Math.max(0,seconds*1000-duration());paint(left);if(left===0)onTimeout()}
  function refresh(){
-  if(document.hidden||box.closest('[hidden]')){pause();return}
+  if(!visibleDecision(box)){pause();return}
   if(started!==null)return;
   started=performance.now();
   if(seconds){timer=setInterval(tick,100);tick()}
  }
  function stop(){pause();box.clock=null;return elapsed}
- box.clock={refresh,stop};refresh();return stop;
+ box.clock={refresh,stop};montrerDecision(box);return stop;
 }
 function refreshClocks(){for(const id of ['t-box','e-box'])$(id).clock?.refresh()}
 document.addEventListener('visibilitychange',refreshClocks);
+window.addEventListener('scroll',refreshClocks,{passive:true});
+window.addEventListener('resize',refreshClocks);
 function startTimer(box,onTimeout){
  const bar=box.querySelector('.tbar i'),lab=box.querySelector('.tlab'),seconds=CHRONO;
  if(!seconds)box.querySelector('.tbar').hidden=true;
@@ -1012,6 +1145,10 @@ function handCards(h){const s1=rnd(SUITS),s2=h.endsWith('s')?s1:rnd(SUITS.filter
 const cardsOf=str=>str.split(' ').map(c=>{const s=SUITS.find(x=>x[0]===c.slice(-1));return card(c.slice(0,-1),s)}).join('');
 
 // Générateurs de questions : {mode, ctx (HTML), opts, ans, exp}
+function coteDirecte(outs,turn,potAvantPaiement,prix){
+ const e=100*outs/(turn?46:47),need=100*prix/(potAvantPaiement+prix);
+ return{e,need,call:e>=need};
+}
 const GEN={
  // Préflop complet, tiré du guide : toutes positions, tapis et situations
  preflop(){let pos,sit;const st=rnd(Object.keys(GSTACK));
@@ -1022,17 +1159,12 @@ const GEN={
   return{ctx:`<div class="mute">Tapis : <b>${GSTACK[st]}</b> · Position : <b>${pos}</b> · ${GSIT[sit]}${opt.opener?' de <b>'+opt.opener+'</b>':''}${opt.shoveBB?' de <b>'+opt.shoveBB+' BB</b>':''}</div><div class="cards">${handCards(h)}</div>${tableSVG(pos)}`,opts,ans:opts.indexOf(good),exp:`${handName(h)} → ${good}. ${p.tip}`}},
  // Cotes du pot avec tirage
  odds(){const D=[['un tirage couleur',9],['un tirage quinte bilatérale',8],['un tirage quinte ventrale',4],['2 overcards',6],['un tirage couleur + quinte',15],['un tirage couleur + une overcard',12]],[nm,o]=rnd(D),street=rnd(['flop','turn']);
-  const pot=rnd([4,6,8,10,12,15,20]),bet=Math.round(pot*rnd([0.25,0.33,0.5,0.66,0.75,1])*2)/2,need=bet/(pot+2*bet)*100;
-  const eq=street==='turn'?o/46*100:(1-(1-o/47)*(1-o/46))*100,eq1=o/47*100;
-  // Au flop face à une mise, on raisonne sur la carte suivante (l'adversaire misera encore au turn)
-  const e=street==='turn'?eq:eq1,good=e>=need?0:1;
-  return{ctx:`<div class="mute">${street==='turn'?'Turn':'Flop'} · pot ${pot} € · mise adverse ${bet} € · tu as <b>${nm}</b> (${o} outs)</div>`,opts:['Payer','Jeter'],ans:good,
+  const pot=rnd([4,6,8,10,12,15,20]),bet=Math.round(pot*rnd([0.25,0.33,0.5,0.66,0.75,1])*2)/2;
+  const {need,e,call}=coteDirecte(o,street==='turn',pot+bet,bet),good=call?0:1;
+  return{ctx:`<div class="mute">${street==='turn'?'Turn':'Flop'} · pot ${pot} € · mise adverse ${bet} € · tu as <b>${nm}</b> (${o} outs nets). Une seule carte à venir, aucun gain futur.</div>`,opts:['Payer','Jeter'],ans:good,
    exp:`Il te faut ${need.toFixed(0)} % d'équité (${bet} / ${pot+2*bet}). Tu as ≈ ${e.toFixed(0)} % sur la prochaine carte. ${good?'Jette, sauf si l\'adversaire paiera très gros quand tu touches.':'Paie : la cote est bonne.'}`}},
- // Postflop : situation → action du guide
- postflop(){const h=rnd(Object.keys(PHAND)),s=rnd(Object.keys(PSIT)),multi=Math.random()<0.25,good=POST[h][s].split(/[ .,;]/)[0];
-  const pool=['MISER','CHECK','PAYER','RELANCER','JETER','TAPIS'],opts=shuffle([good,...shuffle(pool.filter(x=>x!==good)).slice(0,2)]);
-  const g=multi&&(h==='air'||h==='weak')&&s!=='bet'&&s!=='raise'?'CHECK':good,o2=opts.includes(g)?opts:[g,...opts.slice(1)];
-  return{ctx:`<div class="mute">${multi?'3 joueurs ou plus':'1 adversaire'} · ${PSIT[s]}</div><div><b>Ta main :</b> ${PHAND[h]}</div>`,opts:o2,ans:o2.indexOf(g),exp:POST[h][s]+(multi?MULTI:'')}},
+ postflop(){const t=postflopSpot(),faces=a=>a.map(([r,s])=>(r==='T'?'10':r)+s[0]).join(' ');
+  return{ctx:'<div class="mute">'+t.title+' · Pot initial '+fmtBB(t.pot)+'</div><b>'+faces(t.hand)+'</b> · '+faces(t.board)+'<div>'+t.question+'</div>',opts:t.opts,ans:t.ans,exp:t.exp}},
  // Questions des cours et des entraînements de cours
  cours(){const pool=[...L.flatMap((c,l)=>c.q.map((_,k)=>l+'-'+k)),...Object.entries(DRILLS).flatMap(([l,a])=>a.map((_,k)=>'d'+l+'-'+k))],id=rnd(pool),q=getQ(id);
   return{ctx:`<div>${q[0]}</div>`,opts:q[1],ans:q[2],exp:q[3]}}
@@ -1065,7 +1197,7 @@ const SCEN=[
  {t:'Tapis court à la bulle',ctx:'Bulle. Tu as 9 BB en CO, 2 joueurs ont moins de 4 BB.',h:'A♦ 6♠',steps:[
   ['Tout le monde passe jusqu\'à toi. ?','',['Tapis','Jeter'],0,'A6o est un push CO à 9 BB. Les très petits tapis ne changent pas ta décision de pousser.'],
   ['Variante : le chip leader pousse avant toi. ?','',['Jeter','Payer'],0,'À la bulle, et avec plus court que toi à la table : fold.']]},
- {t:'Limpers au CO',ctx:'60 BB. UTG et HJ limpent. Tu es au CO.',h:'A♥ J♠',steps:[
+ {t:'Limpers au CO',ctx:'120 BB. UTG et HJ limpent. Tu es au CO.',h:'A♥ J♠',steps:[
   ['Préflop ?','',['Relancer 5 BB','Limper','Jeter'],0,'Isolation : 3 BB + 1 par limper.'],
   ['UTG paie, HJ se couche. Flop J♦ 8♣ 3♥, UTG check. ?','J♦ 8♣ 3♥',['Miser 2/3','Check'],0,'Top paire top kicker contre un limper : value.'],
   ['Il paie. Turn 2♠, il check. ?','J♦ 8♣ 3♥ 2♠',['Miser 2/3','Check'],0,'Continue, il paie avec pire.'],
@@ -1075,13 +1207,13 @@ const SCEN=[
   ['Flop 9♠ 6♦ 2♠. Tu check, il mise 1/3. ?','9♠ 6♦ 2♠',['Relancer ×3','Jeter'],0,'Tirage quinte bilatérale + couleur (15 outs) : semi-bluff relance, tu es favori contre beaucoup de mains.']]},
  {t:'Table finale, gros tapis',ctx:'Table finale, 5 joueurs. Tu es chip leader (50 BB). Un joueur a 3 BB.',h:'T♦ 8♦',steps:[
   ['Tout le monde passe jusqu\'à toi au BTN. ?','',['Relancer','Jeter'],0,'Chip leader en table finale : pression maximale.'],
-  ['Variante : le 2e tapis (40 BB) pousse avant toi, tu as AJo. ?','',['Jeter','Payer'],0,'Il est le seul à pouvoir te faire mal : resserre contre lui.']]},
+  ['Nouvelle main avec AJo. Le 2e tapis (40 BB) pousse avant toi. ?','',['Jeter','Payer'],0,'Il est le seul à pouvoir te faire mal : resserre contre lui.']]},
  {t:'Petite blinde contre relance',ctx:'40 BB. Le CO ouvre à 2 BB. Tu es en SB.',h:'K♠ J♥',steps:[
   ['Préflop ?','',['Jeter','Payer','3-bet'],0,'En SB, KJo est trop faible pour 3-bet et payer te met hors position : jette.']]},
  {t:'Tirage face à une grosse mise',ctx:'30 BB. Coup à 2 joueurs, turn.',h:'A♣ 5♣',steps:[
   ['Board K♣ 9♣ 4♦ 2♥. Pot 8 BB, l\'adversaire mise 8 BB. ?','K♣ 9♣ 4♦ 2♥',['Jeter','Payer'],0,'Il faut 33 % ; tu as ≈ 20 % (9 outs). Jette, sauf s\'il reste beaucoup à gagner à la river.']]},
- {t:'Multiway sans rien',ctx:'50 BB. 4 joueurs voient le flop. Tu étais en BB.',h:'Q♦ 4♣',steps:[
-  ['Flop J♠ 8♥ 7♥. Tout le monde check jusqu\'à toi (dernier). ?','J♠ 8♥ 7♥',['Check','Miser'],0,'À 4, sans rien, sur un board très connecté : check.']]},
+ {t:'Multiway sans rien',ctx:'50 BB. 4 joueurs voient le flop. Tu étais au BTN.',h:'Q♦ 4♣',steps:[
+  ['Flop J♠ 8♥ 7♥. Tout le monde check jusqu\'à toi (au bouton). ?','J♠ 8♥ 7♥',['Check','Miser'],0,'À 4, sans rien, sur un board très connecté : check.']]},
  {t:'Paire moyenne face aux mises',ctx:'60 BB. Tu as relancé au HJ, la BB paie.',h:'9♥ 9♦',steps:[
   ['Flop Q♠ 6♣ 2♥, la BB check. ?','Q♠ 6♣ 2♥',['Miser 1/3','Check'],0,'Board sec : petit c-bet, ta paire est souvent devant.'],
   ['Elle paie. Turn A♦, elle mise 2/3. ?','Q♠ 6♣ 2♥ A♦',['Jeter','Payer','Relancer'],0,'La BB qui mise l\'As après avoir payé le flop : ta paire est rarement devant.']]},
@@ -1094,7 +1226,13 @@ function renderTrainStats(){const e=$('tstats');if(!e)return;const t=localDay(),
 
 function initTraining(){
  // Guide préflop
- const f=()=>{const st=$('g-st').value,pos=$('g-pos').value,sit=$('g-sit').value;$('g-op-l').hidden=sit!=='open';$('g-sv-l').hidden=sit!=='shove';
+ const f=()=>{const st=$('g-st').value,pos=$('g-pos').value,i=GPOS.indexOf(pos),menu=$('g-sit'),op=$('g-op');
+  for(const o of menu.options)o.hidden=o.disabled=i===0&&['limp','open','shove'].includes(o.value)||pos==='BB'&&o.value==='threebet';
+  if(menu.selectedOptions[0]?.disabled)menu.value='none';
+  for(const o of op.options)o.hidden=o.disabled=GPOS.indexOf(o.value)>=i;
+  if(op.selectedIndex<0||op.selectedOptions[0].disabled)op.selectedIndex=i-1;
+  const sit=menu.value;$('g-op-l').hidden=sit!=='open';$('g-sv-l').hidden=sit!=='shove';
+  if(pos==='BB'&&sit==='none'){$('g-out').innerHTML='<div class="tip"><b>'+prefPlan(st,pos,sit).tip+'</b></div>';return}
   const p=prefPlan(st,pos,sit,{opener:sit==='open'?$('g-op').value:null,shoveBB:sit==='shove'?+$('g-sv').value:null}),g=gridPlan(p);
   $('g-out').innerHTML=`<div class="tip"><b>${p.tip}</b></div><div class="legend">${p.acts.map((a,k)=>`<span><i class="a${k+1}"></i>${a[0]} (${g.pct[k]} %)</span>`).join('')}<span><i style="background:var(--off)"></i>${p.def}</span></div>
    <div class="chartwrap"><div class="tw"><div class="grid" id="g-grid">${g.html}</div></div>${tableSVG(pos)}</div><div class="detail" id="g-d">Touche une case pour voir l'action.</div>`;
@@ -1108,7 +1246,7 @@ function initTraining(){
   tableMode($('t-box'),b.dataset.m)};
  // École : onglets Cours / Guide / Exercices, et modes d'exercices
  $('ecole-tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('ecole-tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));
-  ['cours','guide','exos'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);if(b.dataset.p==='exos'&&!$('e-box').innerHTML)runner($('e-box'),'mix');refreshClocks()};
+  ['cours','guide','exos'].forEach(p=>$('p-'+p).hidden=p!==b.dataset.p);if(b.dataset.p==='exos'&&!$('e-box').innerHTML)runner($('e-box'),'mix');if(b.dataset.p==='exos')montrerDecision($('e-box'));refreshClocks()};
  $('e-modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('e-modes').children].forEach(x=>x.setAttribute('aria-pressed',x===b));runner($('e-box'),b.dataset.m)};
  $('t-chrono').value=CHRONO;$('t-chrono').onchange=e=>{CHRONO=+e.target.value;store.set('chrono',CHRONO);const b=$('t-modes').querySelector('[aria-pressed="true"]');b&&b.click()};
  renderTrainStats();renderProgress()}
@@ -1123,7 +1261,7 @@ function initTraining(){
 SCEN.push(
  {t:'Overpaire face à un board mouillé',tag:'cbet',ctx:'50 BB. Tu ouvres au CO, le BTN paie.',h:'Q♠ Q♥',steps:[
   ['Flop J♥ T♥ 4♣. ?','J♥ T♥ 4♣',['Miser 2/3','Miser 1/3','Check'],0,'Board connecté et bicolore : mise plus gros pour faire payer les tirages.'],
-  ['Il paie. Turn 9♥ (couleur et quinte possibles). Il reste 40 BB. ?','J♥ T♥ 4♣ 9♥',['Check','Miser pot'],0,'La carte complète énormément de tirages : contrôle le pot.'],
+  ['Il paie. Turn 9♥ (couleur et quinte possibles). ?','J♥ T♥ 4♣ 9♥',['Check','Miser pot'],0,'La carte complète énormément de tirages : contrôle le pot.'],
   ['Il mise 1/2 pot. ?','J♥ T♥ 4♣ 9♥',['Jeter','Payer','Tapis'],1,'Un seul paiement est raisonnable : il peut miser des paires ou des tirages sans cœur. Pas de tapis.']]},
  {t:'Value à la river',tag:'river',ctx:'40 BB. Tu as ouvert au BTN, la BB paie.',h:'K♦ Q♦',steps:[
   ['Flop K♠ 8♣ 3♦, la BB check. ?','K♠ 8♣ 3♦',['Miser 1/3','Check'],0,'Top paire bon kicker, board sec : petit c-bet.'],
@@ -1152,21 +1290,21 @@ SCEN.push(
  {t:'Défense BB, check-raise',tag:'defense',ctx:'30 BB en BB. Le BTN ouvre à 2 BB, tu paies.',h:'6♣ 5♣',steps:[
   ['Flop 6♥ 5♦ 2♠, tu check, il mise 1/3. ?','6♥ 5♦ 2♠',['Relancer ×3','Payer','Jeter'],0,'Deux paires sur board sec : check-raise pour la value.'],
   ['Il paie. Turn K♠. ?','6♥ 5♦ 2♠ K♠',['Miser 2/3','Check'],0,'Continue à miser : il paie avec ses paires.']]},
- {t:'Limper qui se réveille',tag:'river',ctx:'60 BB. Un joueur limpe UTG, tu isoles au BTN avec 4 BB, il paie.',h:'A♦ Q♠',steps:[
+ {t:'Limper qui se réveille',tag:'river',ctx:'80 BB. Un joueur limpe UTG, tu isoles au BTN avec 4 BB, il paie.',h:'A♦ Q♠',steps:[
   ['Flop Q♥ 9♣ 5♠, il check. ?','Q♥ 9♣ 5♠',['Miser 1/2','Check'],0,'Top paire top kicker : value.'],
   ['Il paie. Turn 4♦, il check. ?','Q♥ 9♣ 5♠ 4♦',['Miser 2/3','Check'],0,'Toujours devant ses Qx et 9x.'],
   ['River 9♥, il mise pot en premier. ?','Q♥ 9♣ 5♠ 4♦ 9♥',['Payer','Jeter'],1,'Un limper passif qui mène pot à la river sur la paire au board : trips très probable. Jette.']]},
  {t:'3-bet squeeze',tag:'3bet',ctx:'50 BB. Le CO ouvre, le BTN paie, tu es en SB.',h:'Q♦ Q♣',steps:[
   ['Préflop ?','',['3-bet à 10 BB','Payer','Tapis'],0,'Squeeze pour la value et pour jouer contre un seul adversaire.'],
-  ['Le CO paie. Flop 8♠ 6♣ 2♥. ?','8♠ 6♣ 2♥',['Miser 1/3 à 1/2','Check'],0,'Overpaire sur board sec : mise, il paie avec les paires.']]},
- {t:'4-bet face à un nit',tag:'3bet',ctx:'70 BB. Tu ouvres au CO avec TT. Un joueur très serré 3-bet du BTN.',h:'T♠ T♦',steps:[
+  ['Le CO paie, le BTN passe. Flop 8♠ 6♣ 2♥. ?','8♠ 6♣ 2♥',['Miser 1/3 à 1/2','Check'],0,'Overpaire sur board sec : mise, il paie avec les paires.']]},
+ {t:'Face au 3-bet d’un nit',tag:'3bet',ctx:'70 BB. Tu ouvres au CO avec TT. Un joueur très serré 3-bet du BTN.',h:'T♠ T♦',steps:[
   ['Préflop ?','',['Jeter','Payer','Tapis'],1,'Contre un nit, TT est rarement devant mais peut toucher un set : payer une fois, pas de tapis.'],
   ['Flop A♣ K♠ 7♦, il mise 1/3. ?','A♣ K♠ 7♦',['Jeter','Payer'],0,'Board qui touche sa range (AA, KK, AK) : fold.']]},
- {t:'Table finale, tapis court',tag:'bulle',ctx:'Table finale à 5. Tu as 6 BB en SB, tout le monde passe.',h:'J♦ 4♣',steps:[
-  ['Préflop ?','',['Tapis','Jeter'],0,'SB contre BB à 6 BB : pousse très large, J4o suffit.']]},
+ {t:'Table finale, tapis court',tag:'bulle',ctx:'Table finale à 5. Tu as 6 BB en SB, tout le monde passe.',h:'J♦ 9♣',steps:[
+  ['Préflop ?','',['Tapis','Jeter'],0,'SB contre BB à 6 BB : pousse très large, J9o suffit.']]},
  {t:'Tirage couleur hors position',tag:'tirage',ctx:'40 BB en BB contre le BTN.',h:'8♥ 6♥',steps:[
-  ['Flop K♥ 9♥ 3♣, tu check, il mise 1/3 (pot 5 BB, mise 1,7 BB). ?','K♥ 9♥ 3♣',['Payer','Jeter'],0,'Il faut ≈ 20 % ; tu as ≈ 19 % sur la carte suivante, plus les gains implicites : payer.'],
-  ['Turn 2♠, il mise pot (8 BB). ?','K♥ 9♥ 3♣ 2♠',['Jeter','Payer'],0,'Il faut 33 %, tu as ≈ 20 % : fold.']]},
+  ['Flop K♥ 9♥ 3♣, tu check, il mise 1,5 BB dans 5 BB, sans gains futurs. ?','K♥ 9♥ 3♣',['Payer','Jeter'],0,'Il faut 18,75 %. Avec 9 outs sur 47, tu as 19,15 %. Paie.'],
+  ['Turn 2♠, tu checkes, il mise pot (8 BB). ?','K♥ 9♥ 3♣ 2♠',['Jeter','Payer'],0,'Il faut 33 %, tu as ≈ 20 % : fold.']]},
  {t:'Cooler préflop',tag:'preflop',ctx:'80 BB. Tu ouvres UTG, le BTN 3-bet, tu 4-bet, il pousse.',h:'K♣ K♥',steps:[
   ['Préflop ?','',['Payer','Jeter'],0,'KK ne se couche pas préflop à 80 BB à ce niveau.']]},
  {t:'Gérer une petite paire au flop',tag:'cbet',ctx:'35 BB. Tu ouvres au BTN, la BB paie.',h:'4♠ 4♥',steps:[
@@ -1177,13 +1315,13 @@ SCEN.push(
 // Position du héros, adversaire(s) actif(s) et pot (en BB) à chaque étape des 30 coups complets
 const SCEN_META=[
  ['CO','BTN',[1.5,6,10,16.7]],['BTN','UTG',[3.5,5.5]],['BTN','BB',[1.5,8.5]],['CO','BTN',[1.5,1.5]],
- ['CO','UTG',[3.5,12.5,29,67]],['BB','BTN',[3.7,5]],['BTN','CO',[1.5,1.5]],['SB','CO',[3.5]],
- ['BTN','BB',[8]],['BB',['UTG','CO','BTN'],[8]],['HJ','BB',[4.9,8.1]],['CO','BTN',[10.7]],
+ ['CO','UTG',[3.5,12.5,29.1,67.9]],['BB','BTN',[3.7,5]],['BTN','CO',[1.5,1.5]],['SB','CO',[3.5]],
+ ['BTN','BB',[8]],['BTN',['UTG','CO','BB'],[8]],['HJ','BB',[4.9,8.1]],['CO','BTN',[10.7]],
  ['CO','BTN',[5.9,13.7,13.7]],['BTN','BB',[4.9,8.1,18.9]],['HJ',['CO','BB'],[7.1,7.1]],['BTN','HJ',[5.9,23.9]],
  ['HJ',null,[1.5]],['BB','BTN',[8.5]],['BTN','CO',[3.5]],['BTN','SB',[1.5,15]],
  ['BB','BTN',[3.7,4.9]],['BB','UTG',[3.7]],['BB','BTN',[4.5,13.5]],['BTN','UTG',[9.5,19,44.4]],
- ['SB','CO',[5.9,23.2]],['CO','BTN',[10.7,15.5]],['SB','BB',[1.5]],['BB','BTN',[5,8.4]],
- ['UTG','BTN',[45]],['BTN','BB',[4.5,4.5]]];
+ ['SB','CO',[5.9,23.2]],['CO','BTN',[10.7,15.5]],['SB','BB',[1.5]],['BB','BTN',[5,8]],
+ ['UTG','BTN',[101.5]],['BTN','BB',[4.5,4.5]]];
 SCEN.forEach((S,i)=>{const m=SCEN_META[i];S.hero=m[0];S.opp=m[1]==null?[]:[].concat(m[1]);S.pots=m[2]});
 const STK={deep:60,mid:30,short:15,push:9};
 const fmtBB=v=>(Math.round(v*10)/10).toString().replace('.',',')+' BB';
@@ -1206,12 +1344,40 @@ function buildPreflop(force){
  return{cat:'pre-'+sit,seats,hero:hi,hand:handCardsRaw(h),board:[],pot,title:`${GSIT[sit]}${opt.opener?' de '+opt.opener:''}${opt.shoveBB?' ('+opt.shoveBB+' BB)':''} · tapis ${GSTACK[st]}`,question:'À toi de parler.',opts,ans:opts.indexOf(good),exp:`${handName(h)} → ${good}. ${plan.tip}`}}
 function handCardsRaw(h){const s1=rnd(SUITS),s2=h.endsWith('s')?s1:rnd(SUITS.filter(x=>x!==s1));return[[h[0],s1],[h[1],s2]]}
 // Convertit une étape de coup complet en table : bonnes positions, pot, et rappel des étapes précédentes
-function buildScenario(S,k,withHistory){const st=S.steps[k],hi=GPOS.indexOf(S.hero),bb=+((S.ctx.match(/(\d+) BB/)||[])[1]||40);
- const seats=GPOS.map((p,i)=>({p,name:i===hi?'Toi':'Joueur '+(i+1),stack:i===hi?bb:20+((i*37)%60),bet:0,state:i===hi||S.opp.includes(p)?'wait':'fold'}));
- if(k===0&&!st[1])seats.forEach(x=>{if(x.p==='SB')x.bet=.5;if(x.p==='BB')x.bet=1});
+// Montants en BB. Pot au début de la rue après le flop, mises incluses préflop.
+// Chaque étape indique les engagements par siège. Un nombre négatif désigne un paiement.
+const ACTIONS=[
+ [{},{},{},{CO:6.6,BTN:'all'}],
+ [{UTG:2},{UTG:2.75}], [{},{BTN:2,BB:6}], [{},{HJ:'all'}],
+ [{UTG:'limp',HJ:'limp'},{},{},{UTG:67.9}],
+ [{BTN:2.2},{BTN:1.6}], [{},{CO:'all'}], [{CO:2}],
+ [{BB:8}],[{}],[{},{BB:5.4}],[{CO:2.2,BTN:7}],
+ [{},{},{BTN:6.85}],[{},{},{}],[{},{CO:3.55,BB:-3.55}],
+ [{HJ:2.95},{}],[{}],[{BTN:'all'}],[{CO:2}],[{},{BTN:2,SB:'all'}],
+ [{BTN:2.2},{BTN:1.6}],[{UTG:2.2}],[{BTN:1.5},{}],
+ [{},{},{UTG:44.4}],[{CO:2.2,BTN:-2.2},{}],[{CO:2.2,BTN:7},{BTN:5.2}],
+ [{}],[{BTN:1.5},{BTN:8}],[{UTG:20,BTN:'all'}],[{},{BB:2.25}]
+];
+const STACKS={2:{BB:40},3:{HJ:52,SB:3,BB:2},6:{CO:40,SB:3,BB:16},17:{BTN:7},19:{HJ:58,SB:12,BB:14},20:{BTN:56},26:{BB:22}};
+function buildScenario(S,k,withHistory){
+ const idx=SCEN.indexOf(S),st=S.steps[k],hi=GPOS.indexOf(S.hero),bb=+((S.ctx.match(/(\d+) BB/)||[])[1]||40);
+ const pre=!st[1],actions=ACTIONS[idx][k],first=pre&&(!k||idx===3||idx===6);
+ const initial=S.pots[S.steps.findIndex(step=>step[1])];
+ const spent=pre?0:((S.pots[k]-initial)/2+([2.2,2,0,0,5,2.2][idx]??({20:2.2,23:4,24:10,25:7}[idx]||0)));
+ const seats=GPOS.map((p,i)=>{
+  const stack=Math.round(((STACKS[idx]?.[p]??bb)-spent)*100)/100;
+  const active=i===hi||(first?i>hi:S.opp.includes(p))||idx===19&&k===1&&p==='SB';
+  const s={p,name:i===hi?'Toi':'Joueur '+(i+1),stack,bet:pre?(p==='SB'?0.5:p==='BB'?1:0):0,state:active?'wait':'fold'};
+  if(idx===19&&k===1&&p==='BB')s.state='fold';
+  const a=actions[p];
+  if(a!=null){s.state=i===hi?'wait':a==='all'?'allin':a==='limp'?'limp':a<0?'call':'raise';s.bet=a==='all'?stack:a==='limp'?1:Math.abs(a)}
+  if((idx===6||idx===26)&&i===0)s.empty=true;
+  return s;
+ });
+ const pot=pre?Math.round(seats.reduce((n,s)=>n+s.bet,0)*100)/100:S.pots[k];
  const toCards=str=>str?str.split(' ').map(c=>[c.slice(0,-1),SUITS.find(x=>x[0]===c.slice(-1))]):[];
- const hist=withHistory&&k>0?'Avant : '+S.steps.slice(0,k).map(x=>x[0].replace(/\s*\?$/,'')+' → '+x[2][x[3]]).join(' · ')+'. ':'';
- return{cat:S.tag||'preflop',seats,hero:hi,hand:toCards(S.h),board:toCards(st[1]),pot:S.pots[k]??null,title:S.t+' — '+S.ctx,question:hist+st[0],opts:st[2],ans:st[3],exp:st[4]}}
+ const hist=withHistory&&k>0&&idx!==3&&idx!==6?'Avant : '+S.steps.slice(0,k).map(x=>x[0].replace(/\s*\?$/,'')+' → '+x[2][x[3]]).join(' · ')+'. ':'';
+ return{cat:S.tag||'preflop',seats,hero:hi,hand:toCards(idx===6&&k===1?'A♦ J♣':S.h),board:toCards(st[1]),pot,title:S.t+' — '+S.ctx,question:hist+st[0],opts:st[2],ans:st[3],exp:st[4]}}
 
 // =====================================================================
 // GÉNÉRATEUR DE SITUATIONS APRÈS LE FLOP (illimité)
@@ -1219,7 +1385,7 @@ function buildScenario(S,k,withHistory){const st=S.steps[k],hi=GPOS.indexOf(S.he
 // =====================================================================
 const RK='23456789TJQKA',SU=['♠','♥','♦','♣'];
 function conformePostflop(cartes,categorie){
- if(categorie==='monster')return true;
+ if(categorie==='monster'&&SU.some(s=>cartes.filter(c=>c[1]===s).length>=4))return false;
  const couleurs=SU.map(s=>cartes.filter(c=>c[1]===s).length);
  const maxCouleur=Math.max(...couleurs);
  if(categorie==='draw' ? maxCouleur!==4 : maxCouleur>=4)return false;
@@ -1229,6 +1395,29 @@ function conformePostflop(cartes,categorie){
   if([...ordre.slice(i,i+5)].every(r=>rangs.has(r)))return false;
  }
  return true;
+}
+// Repères pédagogiques face à des adversaires passifs. Les tirages utilisent la cote directe.
+function conseilPost(H,sit,multi,turn,pot,bet,total){
+ const libre=sit==='init'||sit==='check',relance=sit==='raise';
+ if(libre){
+  if(H==='monster'||H==='top')return ['Miser','Fais payer les mains moins fortes.'];
+  if(H==='draw'&&!multi)return ['Miser','En tête-à-tête, le semi-bluff peut gagner le pot immédiatement.'];
+  if(!turn&&!multi&&sit==='init'&&(H==='mid'||H==='weak'))return ['Miser','Au flop contre un seul joueur, fais une petite mise de continuation.'];
+  return ['Check',multi?'À plusieurs, évite de gonfler le pot sans main forte.':'Garde le pot petit et vois la carte suivante gratuitement.'];
+ }
+ if(H==='draw'){
+  const prix=relance?total-bet:bet,avant=pot+bet+(relance?total:0);
+  const {e,need,call}=coteDirecte(9,turn,avant,prix);
+  return [call?'Payer':'Jeter','Il reste '+fmtBB(prix)+' à payer pour un pot final de '+fmtBB(avant+prix)+'. Avec 9 outs sur '+(turn?46:47)+', tu as '+e.toFixed(1)+' % pour '+need.toFixed(1)+' % requis.'];
+ }
+ if(H==='monster')return [relance?'Tapis':'Relancer',relance?'Face à une relance avec une main très forte, pousse pour la valeur.':'Fais payer les paires et les tirages.'];
+ if(relance)return ['Jeter','Face à la relance d’un joueur passif, une paire ou moins est trop fragile.'];
+ if(H==='top')return ['Payer','Ta paire avec un bon kicker bat encore ses mises avec des paires moins fortes.'];
+ if(H==='mid'){
+  const petit=bet<=pot*(turn||multi?1/3:1/2)+1e-8;
+  return [petit?'Payer':'Jeter',(turn||multi?'À la turn ou à plusieurs, la limite de cet exercice est un tiers du pot.':'Au flop en duel, paie jusqu’à la moitié du pot.')+' Ici la mise représente '+Math.round(bet/pot*100)+' %.'];
+ }
+ return ['Jeter','Sans paire ni tirage retenu, inutile de payer cette mise.'];
 }
 function postflopSpot(forceH){
  const deck=[];RK.split('').forEach(r=>SU.forEach(s=>deck.push(r+s)));const used=new Set(),take=c=>{used.add(c);return c};
@@ -1248,33 +1437,28 @@ function postflopSpot(forceH){
  board=board.filter(Boolean);hand=hand.filter(Boolean);
  if(turn){let c;do{c=rnd(deck)}while(used.has(c)||c[0]===hand[0][0]||c[0]===hand[1][0]||board.some(b=>b[0]===c[0]));board.push(take(c))}
  }while(!conformePostflop([...hand,...board],H));
- // Réponse attendue (règles du guide, versions tranchées pour le générateur)
- const map={MISER:'Miser',CHECK:'Check',PAYER:'Payer',RELANCER:'Relancer',JETER:'Jeter',TAPIS:'Tapis'};
- let good=map[POST[H][sit].split(/[ .,;]/)[0]];
- if(H==='mid'&&sit==='init')good=multi?'Check':'Miser';
- if(H==='weak'&&sit==='init')good=multi?'Check':'Miser';
- if(H==='air'&&sit==='init')good='Check';
- if(H==='draw'&&(sit==='init'||sit==='check'))good=multi?'Check':'Miser';
- if(multi&&(H==='air'||H==='weak')&&(sit==='init'||sit==='check'))good='Check';
  const opts=sit==='init'||sit==='check'?['Miser','Check']:sit==='bet'?['Jeter','Payer','Relancer']:['Jeter','Payer','Tapis'];
- if(!opts.includes(good))good=opts.includes('Tapis')&&good==='Relancer'?'Tapis':opts[1];
  // Table : héros + 1 ou 2 adversaires, pot cohérent
- const pos=rnd(['CO','BTN','BB','HJ']),hi=GPOS.indexOf(pos),others=shuffle(GPOS.filter(p=>p!==pos)).slice(0,multi?2:1);
- const pot=multi?7+Math.round(Math.random()*6):4+Math.round(Math.random()*6),bet=Math.round(pot*rnd([.33,.5,.66])*10)/10;
- const seats=GPOS.map((p,i)=>({p,name:i===hi?'Toi':'Joueur '+(i+1),stack:i===hi?30+Math.floor(Math.random()*40):20+Math.floor(Math.random()*60),bet:0,state:i===hi||others.includes(p)?'wait':'fold'}));
+ const ordre=['SB','BB','UTG','HJ','CO','BTN'],actifs=shuffle(ordre.slice()).slice(0,multi?3:2).sort((a,b)=>ordre.indexOf(a)-ordre.indexOf(b));
+ const pos=sit==='raise'?actifs.shift():actifs.pop(),hi=GPOS.indexOf(pos),others=actifs;
+ const pot=multi?7+Math.round(Math.random()*6):4+Math.round(Math.random()*6),bet=Math.round(pot*rnd([.25,.33,.5,.66,1])*10)/10;
+ const seats=GPOS.map((p,i)=>({p,name:i===hi?'Toi':'Joueur '+(i+1),stack:i===hi?42+Math.floor(Math.random()*40):42+Math.floor(Math.random()*60),bet:0,state:i===hi||others.includes(p)?'wait':'fold'}));
  const vi=GPOS.indexOf(others[0]);
+ if((sit==='bet'||sit==='raise')&&multi)seats[GPOS.indexOf(others[1])].state='fold';
  if(sit==='bet'){seats[vi].state='raise';seats[vi].bet=bet}
  if(sit==='raise'){seats[hi].bet=bet;seats[vi].state='raise';seats[vi].bet=Math.round(bet*3*10)/10}
  const street=turn?'Turn':'Flop',q={init:`${street} : tu as relancé avant le flop, on checke vers toi.`,check:`${street} : l'adversaire checke, tu n'as pas relancé avant le flop.`,
-  bet:`${street} : l'adversaire mise ${fmtBB(bet)} dans un pot de ${fmtBB(pot)}.`,raise:`${street} : tu as misé ${fmtBB(bet)}, l'adversaire relance à ${fmtBB(bet*3)}.`}[sit];
+  bet:`${street} : l'adversaire mise ${fmtBB(bet)} dans un pot de ${fmtBB(pot)}.`,raise:`${street} : tu as misé ${fmtBB(bet)}, l'adversaire relance à ${fmtBB(seats[vi].bet)}.`}[sit];
  const toC=c=>[c[0],SUITS.find(x=>x[0]===c[1])];
- return{cat:'post-'+H,seats,hero:hi,hand:hand.map(toC),board:board.map(toC),pot,title:`Après le flop · ${multi?'3 joueurs':'1 adversaire'}`,
-  question:q,opts,ans:opts.indexOf(good),exp:`Ta main : ${PHAND[H].toLowerCase()}. ${good}. ${POST[H][sit]}${multi?MULTI:''}`}}
+ const [good,reason]=conseilPost(H,sit,multi,turn,pot,bet,seats[vi].bet);
+ const info=H==='draw'&&(sit==='bet'||sit==='raise')?' Compte seulement 9 outs sur la prochaine carte, sans gains futurs.':' Adversaire passif.';
+ return{cat:'post-'+H,seats,hero:hi,hand:hand.map(toC),board:board.map(toC),pot,title:'Après le flop · '+(multi?'3 joueurs en début de rue':'1 adversaire'),
+  question:q+(multi&&(sit==='bet'||sit==='raise')?' Le troisième joueur passe.':'')+info,opts,ans:opts.indexOf(good),revision:2,exp:PHAND[H]+' · '+good+'. '+reason}}
 
-const STATE={fold:'Couché',limp:'Limp',raise:'Relance',allin:'TAPIS',wait:''};
+const STATE={fold:'Couché',limp:'Limp',call:'Payé',raise:'Relance',allin:'TAPIS',wait:''};
 function drawTable(box,T){
  const slot=p=>(GPOS.indexOf(p)-T.hero+6)%6,cardH=([r,s])=>`<div class="pc sm${s[1]?' red':''}">${r==='T'?'10':r}${s[0]}</div>`;
- const seatHTML=T.seats.map((s,i)=>{const sl=slot(s.p),me=i===T.hero,out=s.state==='fold';
+ const seatHTML=T.seats.map((s,i)=>{if(s.empty)return '';const sl=slot(s.p),me=i===T.hero,out=s.state==='fold';
   return`<div class="seat s${sl}${me?' me':''}${out?' out':''}">
    ${me?`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="t" cx="50" cy="50" r="46" pathLength="100"/></svg>`:''}
    <div class="av">${me?'★':s.name.slice(-1)}</div><div class="nm">${s.name}<span class="pb">${s.p}</span></div><div class="stk">${fmtBB(s.stack)}</div>
@@ -1283,7 +1467,7 @@ function drawTable(box,T){
    ${s.bet&&s.state!=='fold'&&(s.state==='wait')?`<div class="chip">${fmtBB(s.bet)}</div>`:''}
    ${s.p==='BTN'?'<div class="dealer">D</div>':''}</div>`}).join('');
  box.innerHTML=`<div class="tb-title">${T.title}</div>
- <div class="ptable"><div class="felt"><div class="center">${T.pot!=null?`<div class="pot">Pot ${fmtBB(T.pot)}</div>`:''}<div class="board">${T.board.map(cardH).join('')||'<span class="mute">Préflop</span>'}</div></div></div>${seatHTML}
+ <div class="ptable"><div class="felt"><div class="center">${T.pot!=null?`<div class="pot">${T.board.length?'Pot initial':'Pot'} ${fmtBB(T.pot)}</div>`:''}<div class="board">${T.board.map(cardH).join('')||'<span class="mute">Préflop</span>'}</div></div></div>${seatHTML}
   <div class="herocards">${T.hand.map(c=>cardH(c).replace('pc sm','pc')).join('')}</div></div>
  <div class="turn"><span class="tlab2">À toi</span> ${T.question==='À toi de parler.'?'Que fais-tu ?':/\?$/.test(T.question)?T.question.replace(/\.?\s*\?$/,'. Que fais-tu ?'):T.question+' Que fais-tu ?'}</div>
  <div class="acts">${T.opts.map((o,j)=>`<button data-j="${j}" class="${/jeter|coucher/i.test(o)?'fold':/tapis/i.test(o)?'allin':/check|payer/i.test(o)?'call':'raise'}">${o}</button>`).join('')}</div>
@@ -1300,12 +1484,16 @@ const CATS={'pre-none':'Préflop : premier à parler','pre-limp':'Préflop : fac
 const LEVELS_H=[[0,'Débutant','Apprends les ranges avec le guide et l\'École.'],[50,'Apprenti','Les bases sont là : travaille tes points faibles.'],[65,'Régulier','Bon niveau pour 0,25 € : vise la vitesse.'],[80,'Solide','Prêt pour 0,50 € si la bankroll le permet.'],[90,'Expert','Décisions justes et rapides.']];
 function prog(){const P=tstats._prog??={days:{},cats:{},recent:[],evals:[]};P.misses??=[];return P}
 // Garde les 30 dernières erreurs à la table (situation complète, pour les rejouer)
-function logMiss(T,chosen){const P=prog();P.misses=P.misses.filter(m=>!(m.T.question===T.question&&m.T.hand.join()===T.hand.join()));P.misses.unshift({date:localDay(),chosen,T});P.misses=P.misses.slice(0,30)}
-function clearMiss(T){const P=prog();P.misses=P.misses.filter(m=>!(m.T.question===T.question&&m.T.hand.join()===T.hand.join()))}
+function spotKey(t){
+ return JSON.stringify([t.cat,t.hero,t.hand,t.board,t.pot,t.title,t.question,t.seats?.map(s=>[s.p,s.stack,s.bet,s.state])]);
+}
+function clearMiss(T){const P=prog(),key=spotKey(T);P.misses=P.misses.filter(m=>spotKey(m.T)!==key)}
+function logMiss(T,chosen){const P=prog();clearMiss(T);P.misses.unshift({date:localDay(),chosen,T});P.misses=P.misses.slice(0,30)}
 // Enregistre une décision prise à la table
 function logDecision(cat,good,ms){const P=prog(),d=localDay(),fast=good&&ms!=null&&ms<=10000;
  const D=P.days[d]??={tot:0,ok:0,fast:0};D.tot++;if(good)D.ok++;if(fast)D.fast++;
  const C=P.cats[cat]??={tot:0,ok:0,fast:0};C.tot++;if(good)C.ok++;if(fast)C.fast++;
+ if(ms==null){const F=P.free??={tot:0,ok:0};F.tot++;if(good)F.ok++;D.free=(D.free||0)+1;return}
  P.recent.push(good?(fast?2:1):0);if(P.recent.length>100)P.recent.shift()}
 // Score sur les 100 dernières décisions : 60 % justesse + 40 % justesse en ≤ 10 s
 function heroLevel(){const r=prog().recent;if(r.length<20)return null;
@@ -1320,7 +1508,8 @@ function pickWeakCat(){const P=prog().cats,keys=Object.keys(CATS).filter(playabl
  for(let i=0;i<keys.length;i++){r-=w[i];if(r<=0)return keys[i]}return keys[0]}
 
 function renderProgress(){const el=$('hero-lv');if(!el)return;const L0=heroLevel(),P=prog();
- if(!L0){el.innerHTML=`<div class="lvbadge">?</div><div><b>Niveau à déterminer</b><div class="mute">Encore ${20-P.recent.length} décisions à la table, ou passe l'évaluation.</div></div>`}
+ $('free-accuracy').textContent=P.free?.tot?'Sans chrono · '+pct(P.free.ok/P.free.tot*100)+' de bonnes réponses ('+P.free.ok+'/'+P.free.tot+')':'Sans chrono · Aucune décision enregistrée';
+ if(!L0){el.innerHTML=`<div class="lvbadge">?</div><div><b>Niveau à déterminer</b><div class="mute">Encore ${20-P.recent.length} décisions chronométrées, ou passe l'évaluation.</div></div>`}
  else{const cur=LEVELS_H[L0.i],nx=LEVELS_H[L0.i+1];
   el.innerHTML=`<div class="lvbadge">${L0.score}</div><div><b>${cur[1]}</b><div class="mute">${cur[2]}</div>
    <div class="mute">Justesse ${Math.round(L0.acc)} % · justes en ≤ 10 s ${Math.round(L0.fast)} % · sur ${L0.n} décisions</div>
@@ -1329,9 +1518,9 @@ function renderProgress(){const el=$('hero-lv');if(!el)return;const L0=heroLevel
  const days=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const key=localDay(d);days.push([key,P.days[key]])}
  const W=640,H=180,L=36,R=10,T=10,B=26,x=i=>L+i/13*(W-L-R),y=v=>T+(1-v/100)*(H-T-B);
  let g='';[0,50,80,100].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" ${v===80?'stroke-dasharray="4 4"':''}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`);
- const line=(f,col)=>{const pts=days.map((d,i)=>d[1]?[x(i),y(f(d[1]))]:null).filter(Boolean);if(!pts.length)return'';
+ const line=(f,col)=>{const pts=days.map((d,i)=>d[1]&&Number.isFinite(f(d[1]))?[x(i),y(f(d[1]))]:null).filter(Boolean);if(!pts.length)return'';
   return`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${col}"/>`).join('')};
- g+=line(d=>d.ok/d.tot*100,'var(--felt)')+line(d=>d.fast/d.tot*100,'var(--gold)');
+ g+=line(d=>d.ok/d.tot*100,'var(--felt)')+line(d=>d.fast/(d.tot-(d.free||0))*100,'var(--gold)');
  days.forEach((d,i)=>{if(i%2===0)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d[0].slice(8)}/${d[0].slice(5,7)}</text>`});
  $('prog-chart').innerHTML=g;
  // Points faibles
@@ -1356,7 +1545,17 @@ function tableMode(box,kind='mix'){let ok=0,tot=0,fastN=0,queue=[],order=shuffle
   if(kind==='eval'&&tot>=EVAL_N)return evalEnd();
   if(kind==='errors'){const P=prog();P.misses=P.misses.filter(({T})=>{
    if(T.title?.startsWith('3-bet sur ton ouverture —'))return !T.board.length&&T.opts[T.ans]==='Jeter';
-   if(T.cat==='post-draw')return conformePostflop([...T.hand,...T.board].map(([r,s])=>r+s[0]),'draw');
+   if(T.cat?.startsWith('post-')&&!T.revision&&T.seats?.[T.hero]){
+    const h=T.cat.slice(5),v=T.seats.find(s=>s.state==='raise'),mine=T.seats[T.hero].bet;
+    if(h==='draw'&&!conformePostflop([...T.hand,...T.board].map(([r,s])=>r+s[0]),'draw'))return false;
+    const sit=v?(mine?'raise':'bet'):T.question.includes('tu as relancé')?'init':'check';
+    const [action,raison]=conseilPost(h,sit,T.title.includes('3 joueurs'),T.board.length===4,T.pot,mine||v?.bet||0,v?.bet||0);
+    if(T.opts.includes(action)){
+     T.ans=T.opts.indexOf(action);T.exp=action+'. '+raison;T.revision=2;
+     if(v)v.stack=Math.max(v.stack,v.bet);
+     T.question+=h==='draw'&&v?' Compte seulement 9 outs sur la prochaine carte, sans gains futurs.':' Adversaire passif.';
+    }
+   }
    return true;
   });if(!P.misses.length){box.innerHTML='<div class="tb-title">Mes erreurs</div><p style="color:var(--ink)">Aucune erreur à rejouer. Bravo !</p>';return}T=P.misses[0].T;after=false}
   else if(queue.length){[T,after]=queue.shift()}
@@ -1407,27 +1606,59 @@ function tableMode(box,kind='mix'){let ok=0,tot=0,fastN=0,queue=[],order=shuffle
 // NAVIGATION ENTRE LES VUES (liens directs : #stats, #ecole, #cours6, #final…)
 // =====================================================================
 const VIEWS=['accueil','tournois','stats','ecole','entrainement','regles'];
-function go(v,lesson){VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+function go(v,lesson){$('d').max=localDay();
+ VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
  if(v==='entrainement'&&!$('t-box').hasChildNodes())tableMode($('t-box'),'weak');
  refreshClocks();
  [...$('menu').children].forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
- if(v==='ecole')show(lesson??curLesson);scrollTo(0,0)}
+ if(v==='ecole')show(lesson??curLesson);scrollTo(0,0);
+ if(v==='entrainement')montrerDecision($('t-box'));
+ if(v==='ecole'&&!$('p-exos').hidden)montrerDecision($('e-box'));
+ refreshClocks()}
 $('menu').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
 $('go-add').onclick=()=>{go('tournois');$('g').focus()};
 $('go-school').onclick=()=>go('ecole');
 $('period').onclick=e=>{const b=e.target.closest('button');if(!b)return;PERIOD=+b.dataset.p;[...$('period').children].forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
-initTraining();
-curLesson=Math.min(L.length+1,+store.get('cours',0)||0);
-const hash=location.hash.slice(1),m=hash.match(/^cours(\d+)$/);
-if(m)go('ecole',Math.max(0,Math.min(L.length,+m[1])-1));else if(hash==='final')go('ecole',L.length);else if(hash==='revision')go('ecole',L.length+1);else go(VIEWS.includes(hash)?hash:'accueil');
-render();
-
-// =====================================================================
-// STOCKAGE (collections "sessions" et "progress", lisibles par Claude)
-// =====================================================================
-useCap('db').then(d=>{db=d;if(!db)return;initSauvegardes();
- db.collection('sessions').onSnapshot(s=>{list=s.docs.map(x=>({id:x.id,...x.data}));render()});
- db.doc('progress/ecole').get().then(p=>{const x=p&&p.exists?p.data:null;if(x)mergeProgress(x);syncProgress()}).catch(()=>{})});
+async function demarrer(){
+ const app=document.querySelector('.app');
+ app.inert=true;
+ try{
+  db=await useCap('db');
+  if(!db)throw Error('Stockage indisponible');
+  await db.pret;
+  const p=await db.doc('progress/ecole').get();
+  const x=p?.exists?p.data:{};
+  if(MODE_STOCKAGE==='api'){
+   // Le fichier Windows fait autorité, y compris après restauration d’une copie vide.
+   done=new Set(x.coursFaits||[]);errs=new Set(x.erreursQ||[]);
+   errHands=x.erreursMains||[];tstats=structuredClone(x.entrainement||{});
+  }else if(p?.exists)mergeProgress(x);
+  const history=prog();
+  history.days??={};history.cats??={};history.evals??=[];history.recent??=[];
+  initTraining();updateBadges();
+  await db.collection('sessions').onSnapshot(s=>{
+   list=s.docs.map(x=>({id:x.id,...x.data}));render();
+  });
+  initSauvegardes();
+  curLesson=Math.min(L.length+1,+store.get('cours',0)||0);
+  const hash=location.hash.slice(1),m=hash.match(/^cours(\d+)$/);
+  if(m)go('ecole',Math.max(0,Math.min(L.length,+m[1])-1));
+  else if(hash==='final')go('ecole',L.length);
+  else if(hash==='revision')go('ecole',L.length+1);
+  else go(VIEWS.includes(hash)?hash:'accueil');
+ }catch{erreurCarnet()}
+ finally{app.inert=false;refreshClocks()}
+}
+let jourAffiche=localDay();
+function actualiserJour(){
+ const jour=localDay();
+ if(jour===jourAffiche||!db||lectureBloquee||restauration)return;
+ if(!editId&&$('d').value===jourAffiche)$('d').value=jour;
+ jourAffiche=jour;$('d').max=jour;render();
+}
+setInterval(actualiserJour,60000);
+window.addEventListener('focus',actualiserJour);
+demarrer();
 // Fusionne la progression enregistrée (autre appareil) avec celle de ce navigateur, sans doublon
 function mergeProgress(x){
  (x.coursFaits||[]).forEach(k=>done.add(k));(x.erreursQ||[]).forEach(k=>errs.add(k));
@@ -1435,8 +1666,9 @@ function mergeProgress(x){
  const R0=x.entrainement||{};Object.entries(R0).forEach(([k,v])=>{if(k==='_prog')return;if(!tstats[k]||(v.tot||0)>(tstats[k].tot||0))tstats[k]=v});
  if(R0._prog){const A=prog(),B=R0._prog;
   ['days','cats'].forEach(f=>Object.entries(B[f]||{}).forEach(([k,v])=>{if(!A[f][k]||v.tot>A[f][k].tot)A[f][k]=v}));
+  if(B.free?.tot>(A.free?.tot||0))A.free=B.free;
   if((B.recent||[]).length>A.recent.length)A.recent=B.recent;
   const ek=e=>e.date+e.score+e.ok;const E=new Set(A.evals.map(ek));(B.evals||[]).forEach(e=>{if(!E.has(ek(e)))A.evals.push(e)});A.evals.sort((a,b)=>a.date.localeCompare(b.date));
-  const mk=m=>m.T.question+m.T.hand.join();const Ms=new Set(A.misses.map(mk));(B.misses||[]).forEach(m=>{if(!Ms.has(mk(m)))A.misses.push(m)});A.misses=A.misses.slice(0,30)}
+  const mk=m=>spotKey(m.T);const Ms=new Set(A.misses.map(mk));(B.misses||[]).forEach(m=>{if(!Ms.has(mk(m)))A.misses.push(m)});A.misses=A.misses.slice(0,30)}
  store.set('entrainement',tstats);updateBadges();renderTrainStats();renderProgress()}
 </script>

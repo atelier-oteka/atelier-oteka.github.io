@@ -3,6 +3,14 @@
 Numérotation : `majeure.mineure.corrective`.
 Majeure = changement de principe, mineure = nouveauté, corrective = correction.
 
+## 1.0.2 — 2026-12-12
+
+- Si le carnet est illisible, les sauvegardes restent accessibles. La restauration conserve l’ancien fichier et reprend la progression de la copie choisie.
+- Le calcul des paliers utilise les centimes. Une prime seule peut être distinguée d’une place payée. Les résultats futurs restent modifiables et sont exclus des statistiques jusqu’à leur date.
+- Le guide filtre les positions impossibles et partage la grille de petite blinde avec le quiz. Les exercices tiennent compte de la mise et de la cote directe des tirages.
+- Les scénarios indiquent les mises et les tapis des joueurs à chaque décision.
+- Le chrono attend que les actions soient visibles. La précision sans chrono est distincte du niveau chronométré. La révision distingue le contexte de chaque erreur.
+
 ## 1.0.1 — 2026-11-22
 
 - Confirmation de la saisie après écriture du carnet et conservation des champs en cas d’échec.

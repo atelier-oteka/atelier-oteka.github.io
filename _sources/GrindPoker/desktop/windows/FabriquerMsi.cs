@@ -46,7 +46,7 @@ class FabriquerMsi {
         uint s;Check(MsiGetSummaryInformation(db,null,12,out s));
         try {
             Check(MsiSummaryInfoSetProperty(s,2,30,0,IntPtr.Zero,"Installation de GrindPoker"));
-            Check(MsiSummaryInfoSetProperty(s,3,30,0,IntPtr.Zero,"GrindPoker 1.0.1"));
+            Check(MsiSummaryInfoSetProperty(s,3,30,0,IntPtr.Zero,"GrindPoker 1.0.2"));
             Check(MsiSummaryInfoSetProperty(s,4,30,0,IntPtr.Zero,"L'Atelier d'Oteka"));
             Check(MsiSummaryInfoSetProperty(s,7,30,0,IntPtr.Zero,"x64;1036"));
             Check(MsiSummaryInfoSetProperty(s,9,30,0,IntPtr.Zero,Guid.NewGuid().ToString("B").ToUpperInvariant()));
@@ -61,7 +61,7 @@ class FabriquerMsi {
         Check(MsiOpenDatabase(output,new IntPtr(3),out db));
         try {
             Table("Property", new[]{"`Property` CHAR(72) NOT NULL","`Value` CHAR(0) NOT NULL LOCALIZABLE"},"Property");
-            Prop("ProductName","Grind Poker");Prop("ProductVersion","1.0.1");Prop("Manufacturer","L'Atelier d'Oteka");
+            Prop("ProductName","Grind Poker");Prop("ProductVersion","1.0.2");Prop("Manufacturer","L'Atelier d'Oteka");
             Prop("ProductLanguage","1036");Prop("ProductCode","{8A709C9A-EA0A-4946-91C2-A3AF45E81162}");Prop("UpgradeCode","{772FAC6F-FEFB-4C9B-8DFD-C380EBE7A67D}");
             Prop("ARPNOMODIFY","1");Prop("ARPURLINFOABOUT","https://atelier-oteka.github.io/");Prop("ARPPRODUCTICON","GrindPokerIcon");
             Table("Directory",new[]{"`Directory` CHAR(72) NOT NULL","`Directory_Parent` CHAR(72)","`DefaultDir` CHAR(255) NOT NULL LOCALIZABLE"},"Directory");

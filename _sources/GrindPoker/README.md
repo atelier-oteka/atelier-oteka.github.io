@@ -9,7 +9,7 @@ Trois outils dans une seule application :
   - 12 cours avec des grilles de ranges cliquables ;
   - le guide « Que faire ? » : ton tapis, ta position et ce qui s'est passé avant toi donnent l'action pour chaque main ;
   - des exercices illimités.
-- **Entraînement (la pratique)** : une vraie table 6-max. Quand c'est à toi de parler, un chrono tourne autour de ton siège. L'objectif est de décider juste en moins de 10 secondes. Tes points faibles reviennent plus souvent, et ton niveau (de Débutant à Expert) se mesure sur tes 100 dernières décisions.
+- **Entraînement** sur une table 6-max. Le chrono attend que les actions soient visibles. Les points faibles reviennent plus souvent. Le niveau tient compte des 100 dernières décisions chronométrées et conserve l’historique antérieur. Les nouvelles décisions sans chrono ont leur propre indicateur de précision.
 
 ## Structure du projet
 
@@ -39,9 +39,9 @@ Le logiciel range tout dans un fichier : `%APPDATA%\GrindPoker\carnet.json`. Des
 
 ## Installation sur Windows 10 ou 11 (64 bits)
 
-Fermer Grind Poker, puis lancer `GrindPoker-Installation-1.0.1.exe`. L’installateur place le programme dans le dossier utilisateur et crée les raccourcis du Bureau et du menu Démarrer. La version 1.0.1 reprend le carnet et les sauvegardes de la version 1.0.0. Le logiciel utilise Microsoft Edge WebView2 Runtime.
+Conserver une copie du dossier `%APPDATA%\GrindPoker`, fermer le logiciel puis lancer `GrindPoker-Installation-1.0.2.exe`. L’installation crée les raccourcis du Bureau et du menu Démarrer. La mise à jour depuis la version 1.0.1 conserve le carnet et les copies de sauvegarde. Le logiciel utilise Microsoft Edge WebView2 Runtime.
 
-[Télécharger Grind Poker 1.0.1 pour Windows](https://atelier-oteka.github.io/telechargements/GrindPoker-Installation-1.0.1.exe)
+[Télécharger Grind Poker 1.0.2 pour Windows](https://atelier-oteka.github.io/telechargements/GrindPoker-Installation-1.0.2.exe)
 
 Pour jouer dans le navigateur, ouvrir `index.html`. Les données de ce mode sont enregistrées dans le navigateur utilisé.
 
@@ -57,6 +57,12 @@ $sdk = 'C:\SDK\Microsoft.Web.WebView2.1.0.2903.40'
 ```
 
 Le dossier `desktop` contient également l’ancienne enveloppe Go et son script de compilation.
+
+## Vérifier la version
+
+Depuis la racine des sources, avec Node.js et Playwright disponibles, lancer `node tests/regress.cjs` puis `node tests/test.cjs`. La variable facultative `POKER_BROWSER` indique le chemin du navigateur Chromium. Les tests utilisent des données fictives.
+
+Sous Windows, `tests/verifier-windows.ps1` accepte le chemin du dossier des quatre fichiers installés dans le paramètre `-Dossier`. Il vérifie la lecture et la restauration dans un profil temporaire distinct du carnet personnel.
 
 ## Limites
 
