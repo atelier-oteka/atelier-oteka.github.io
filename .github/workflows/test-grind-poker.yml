@@ -1,14 +1,84 @@
-name: Grind Poker - Simulation MSI 1.1.0 vers 1.2.0 sur Windows vierge
+name: Grind Poker - MSI originaux 1.1.0 et 1.2.0
 on:
   push:
     branches: ['verification-grind-poker-1.2.0']
+    paths: ['.github/workflows/test-grind-poker.yml']
 permissions: {}
 jobs:
   installation:
     runs-on: windows-2022
-    timeout-minutes: 8
+    timeout-minutes: 14
     steps:
-      - name: Simulation MSI 1.1.0 vers 1.2.0 sur Windows vierge
+      - name: Créer une clé temporaire pour le test
+        id: session
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {throw 'Hote de test requis'}
+          $session=[Security.Cryptography.ECDiffieHellman]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
+          try {
+            $pub=[Convert]::ToBase64String($session.ExportSubjectPublicKeyInfo()).TrimEnd('=').Replace('+','-').Replace('/','_')
+            if ($pub.Length -ne 122) {throw 'Cle publique invalide'}
+            [IO.File]::WriteAllBytes((Join-Path $env:RUNNER_TEMP 'gp-session.p8'),$session.ExportPkcs8PrivateKey())
+            Set-Content -LiteralPath 'gp-public.txt' -Value $pub -Encoding ascii
+            "public=$pub" >> $env:GITHUB_OUTPUT
+          } finally {$session.Dispose()}
+      - name: Partager uniquement la clé publique de cette session
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gp-public-${{ steps.session.outputs.public }}
+          path: gp-public.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Réception chiffrée et vérification de la version originale
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $keyFile=Join-Path $env:RUNNER_TEMP 'gp-session.p8'
+          $file=Join-Path $env:RUNNER_TEMP 'test.aes'
+          $dest=Join-Path $env:RUNNER_TEMP 'GrindPoker-Installation-1.1.0.exe'
+          $repo='atelier-oteka/atelier-oteka.github.io'
+          $branch='verification-grind-poker-1.2.0'
+          for($i=0;$i -lt 65;$i++){
+            $head=git ls-remote --heads "https://github.com/$repo.git" "refs/heads/$branch"
+            if($LASTEXITCODE -eq 0 -and $head -match '^([0-9a-f]{40})\s' -and $Matches[1] -ne $env:GITHUB_SHA){
+              $ref=$Matches[1]
+              $manifest=Invoke-RestMethod "https://raw.githubusercontent.com/$repo/$ref/_tests/grind-poker/transfert.json"
+              if($manifest.run -ne $env:GITHUB_RUN_ID -or $manifest.base -ne $env:GITHUB_SHA -or $manifest.blob -cnotmatch '^[a-f0-9]{40}$'){throw 'Session differente'}
+              $data=Invoke-RestMethod "https://api.github.com/repos/$repo/git/blobs/$($manifest.blob)"
+              if($data.sha -ne $manifest.blob -or $data.size -ne 678519 -or $data.encoding -ne 'base64'){throw 'Transmission invalide'}
+              [IO.File]::WriteAllBytes($file,[Convert]::FromBase64String($data.content))
+              if ((Get-FileHash $file).Hash -ne $manifest.sha256){throw 'Empreinte invalide'}
+              break
+            }
+            Start-Sleep -Seconds 8
+          }
+          if (!(Test-Path $file)){throw 'Fin de la session de transfert'}
+          $bundle=[IO.File]::ReadAllBytes($file)
+          if($bundle.Length -ne 678519){throw 'Paquet de test incomplet'}
+          $mem=[IO.MemoryStream]::new($bundle)
+          $r=[IO.BinaryReader]::new($mem)
+          $sender=[Security.Cryptography.ECDiffieHellman]::Create()
+          $receiver=[Security.Cryptography.ECDiffieHellman]::Create()
+          $count=0
+          try{
+           $receiver.ImportPkcs8PrivateKey([IO.File]::ReadAllBytes($keyFile),[ref]$count)
+           $sender.ImportSubjectPublicKeyInfo($r.ReadBytes(91),[ref]$count)
+           $key=$receiver.DeriveKeyFromHash($sender.PublicKey,[Security.Cryptography.HashAlgorithmName]::SHA256)
+           $nonce=$r.ReadBytes(12)
+           $tag=$r.ReadBytes(16)
+           $cipher=$r.ReadBytes(678400)
+           $plain=[byte[]]::new($cipher.Length)
+           $aes=[Security.Cryptography.AesGcm]::new($key,16)
+           try{$aes.Decrypt($nonce,$cipher,$tag,$plain)}finally{$aes.Dispose();[array]::Clear($key,0,$key.Length)}
+           if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($plain)) -ne 'B183AD48DAE7F39469BF1F505C97A11D252618A28CB08C51CD0E16FB07EE987D') {throw 'Version 1.1.0 incorrecte'}
+           [IO.File]::WriteAllBytes($dest,$plain)
+           Write-Output 'Empreinte SHA-256 de la version originale 1.1.0 confirmee'
+          }finally{
+           $sender.Dispose();$receiver.Dispose();$r.Dispose();$mem.Dispose()
+           Remove-Item -LiteralPath $keyFile -Force
+          }
+      - name: Vérifier les deux paquets MSI, la mise à jour et les sauvegardes
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -25,20 +95,27 @@ jobs:
           $links = @((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Grind Poker.lnk'),(Join-Path ([Environment]::GetFolderPath('Programs')) 'Grind Poker.lnk'))
           if ((Test-Path $exe) -or (Test-Path $folder) -or (Test-Path $links[0]) -or (Test-Path $links[1])) {throw 'Profil déjà utilisé'}
           $hashes = @{
-          
+           '1.1.0' = 'B183AD48DAE7F39469BF1F505C97A11D252618A28CB08C51CD0E16FB07EE987D'
            '1.2.0' = 'DA31BB22524E588898205D8806BEC926533712C18EE5FB88639EA11635D3984A'
           }
           foreach ($version in $hashes.Keys) {
             $name = "GrindPoker-Installation-$version.exe"
-            Invoke-WebRequest "https://raw.githubusercontent.com/atelier-oteka/atelier-oteka.github.io/6c1416763243dfb20016189fa99ad905ba59eaf7/telechargements/$name" -OutFile $name -UseBasicParsing
+            if ($version -eq '1.1.0') {
+              Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP $name) -Destination $work
+            } else {
+              Invoke-WebRequest "https://raw.githubusercontent.com/atelier-oteka/atelier-oteka.github.io/6c1416763243dfb20016189fa99ad905ba59eaf7/telechargements/$name" -OutFile $name -UseBasicParsing
+            }
             if ((Get-FileHash $name).Hash -ne $hashes[$version]) {throw "Empreinte $version"}
             $a = [Reflection.Assembly]::LoadFile((Resolve-Path $name).Path)
             $s = $a.GetManifestResourceStream('GrindPoker.msi')
             $f = [IO.File]::Create((Join-Path $work "$version.msi"))
             try {$s.CopyTo($f)} finally {$s.Dispose();$f.Dispose()}
           }
+          if ((Get-FileHash '1.1.0.msi').Hash -ne '883DA08A576FC1ABA15299E00F851FF4FF6BC615424D41B620CF8CB99425E001') {throw 'MSI 1.1.0 incorrect'}
+          if ((Get-FileHash '1.2.0.msi').Hash -ne '5DA9F4BEBDC89D508BF03164FB52AD3AD53ACF784FF28664EF27770FBD67BB15') {throw 'MSI 1.2.0 incorrect'}
+          Write-Output 'Deux installateurs et deux MSI originaux confirmes par SHA-256'
           $apps = @{
-          
+           '1.1.0' = '819974BEF5D2A61A53F6A9D02C4C4A95E3E49C267A18521EB6367966989C6258'
            '1.2.0' = 'FFC541F28F6AC6D20F29C8C362222AA13BDA645FDC58610C88A3DC51E6F6B682'
           }
           $dlls = @{
@@ -46,48 +123,6 @@ jobs:
            'Microsoft.Web.WebView2.WinForms.dll' = '29FC954C3FDE1749817D158F3DD5EBE9EFD3B3CE9708D86092FB1E9F023A1CB0'
            'WebView2Loader.dll' = '462B36FD1BE6CA9F7563466A89E57C41EF4A4DEF3E0A84FA885D203AEA4A3AAF'
           }
-          # Extraire les bibliotheques publiques sans installer le produit sur ce profil.
-          $extract=Join-Path $work 'admin'
-          New-Item $extract -ItemType Directory | Out-Null
-          $p=Start-Process -FilePath msiexec.exe -ArgumentList "/a 1.2.0.msi TARGETDIR=`"$extract`" /qn /norestart /L*v admin.log" -WorkingDirectory $work -WindowStyle Hidden -Wait -PassThru
-          if ($p.ExitCode -ne 0) {Get-Content 'admin.log' -Tail 30;throw "Extraction $($p.ExitCode)"}
-          foreach($dll in $dlls.Keys){
-           $f=Get-ChildItem -LiteralPath $extract -File -Recurse -Filter $dll
-           if (@($f).Count -ne 1 -or (Get-FileHash -LiteralPath $f.FullName).Hash -ne $dlls[$dll]) {throw "DLL $dll"}
-           Copy-Item -LiteralPath $f.FullName -Destination $work
-          }
-          $base='https://raw.githubusercontent.com/atelier-oteka/atelier-oteka.github.io/dff4a3ab9bd83ae933c6bee8e658240eae8d820c/_sources/GrindPoker/desktop'
-          Invoke-WebRequest "$base/windows/FabriquerMsi.cs" -UseBasicParsing -OutFile 'FabriquerMsi.cs'
-          Invoke-WebRequest "$base/icon.ico" -UseBasicParsing -OutFile 'icon.ico'
-          if ((Get-FileHash 'FabriquerMsi.cs').Hash -ne '209D36516366D32186158B8DE85211D3C8DC44D8EC3457C292467869A6D77859' -or
-              (Get-FileHash 'icon.ico').Hash -ne 'AEF22136406CA4D082CDCD456044E10423D63DEC05EDF991D4808D2EABAFF486') {throw 'Sources publiques incorrectes'}
-          $file = (Resolve-Path 'FabriquerMsi.cs').Path
-          [IO.File]::WriteAllText($file,[IO.File]::ReadAllText($file).Replace('1.0.2','1.1.0'),[Text.UTF8Encoding]::new($true))
-          if ((Get-FileHash 'FabriquerMsi.cs').Hash -ne 'ECF17A65C66B4C94DD82FE88E8D46AC4800F7120C7D4C4E4F059D7634E783115') {throw 'Constructeur MSI incorrect'}
-          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-          'using System.Reflection; [assembly: AssemblyVersion("1.1.0.0")] [assembly: AssemblyFileVersion("1.1.0.0")] [assembly: AssemblyTitle("Grind Poker - TEST MSI")] class Fixture { static int Main(){return 0;} }' | Set-Content -Encoding ascii Fixture.cs
-          & $csc /nologo /target:winexe /platform:x64 /out:GrindPoker.exe /win32icon:icon.ico Fixture.cs
-          if ($LASTEXITCODE) {throw 'Compilation du temoin impossible'}
-          # Ressource neutre pour reproduire exactement la taille du fichier dans la table MSI.
-          $taille=360448-(Get-Item 'GrindPoker.exe').Length
-          for ($n=0;$n -lt 4;$n++){
-            [IO.File]::WriteAllBytes((Join-Path $PWD 'fixture.bin'),[byte[]]::new($taille))
-            & $csc /nologo /target:winexe /platform:x64 /out:GrindPoker.exe /win32icon:icon.ico /resource:fixture.bin Fixture.cs
-            if ($LASTEXITCODE) {throw 'Compilation de la ressource impossible'}
-            $delta=360448-(Get-Item 'GrindPoker.exe').Length
-            if (!$delta){break}
-            $taille+=$delta
-          }
-          if ((Get-Item 'GrindPoker.exe').Length -ne 360448) {throw 'Taille du temoin'}
-          @('.OPTION EXPLICIT','.Set CabinetNameTemplate=payload.cab','.Set DiskDirectory1=.','.Set Cabinet=on','.Set Compress=on','.Set CompressionType=MSZIP','GrindPoker.exe AppFile','Microsoft.Web.WebView2.Core.dll CoreDll','Microsoft.Web.WebView2.WinForms.dll FormsDll','WebView2Loader.dll LoaderDll') | Set-Content -Encoding ascii paquet.ddf
-          & makecab.exe /F paquet.ddf | Out-Null
-          if ($LASTEXITCODE) {throw 'Creation du cabinet impossible'}
-          & $csc /nologo /target:exe /platform:x64 /out:FabriquerMsi.exe FabriquerMsi.cs
-          if ($LASTEXITCODE) {throw 'Compilation MSI impossible'}
-          & .\FabriquerMsi.exe 1.1.0.msi . payload.cab icon.ico
-          if ($LASTEXITCODE) {throw 'Creation du MSI impossible'}
-          $apps['1.1.0']=(Get-FileHash 'GrindPoker.exe').Hash
-          if ((Test-Path $exe) -or (Test-Path $folder) -or (Test-Path $links[0]) -or (Test-Path $links[1])) {throw "Profil non vierge"}
           $sh = New-Object -ComObject WScript.Shell
           function Test-Installation([string]$version,[string]$operation) {
             $op = if ($operation -eq 'remove') {'/x'} else {'/i'}
@@ -125,4 +160,4 @@ jobs:
           $script:initial = (Get-FileHash $book).Hash
           Test-Installation '1.2.0' 'upgrade'
           Test-Installation '1.2.0' 'remove'
-          Write-Output 'Simulation 1.1.0 -> 1.2.0 : fichiers, raccourcis, carnet et sauvegarde verifies'
+          Write-Output '1.1.0 -> 1.2.0 : fichiers, raccourcis, carnet et sauvegarde verifies'
