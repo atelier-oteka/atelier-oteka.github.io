@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "apps": {
+    "myia": {
+      "android": {
+        "version": "1.6.0",
+        "code": 10600,
+        "date": "2026-12-12",
+        "url": "https://atelier-oteka.github.io/telechargements/Myia-1.6.0.apk",
+        "size": 183092,
+        "sha256": "e7e21208daefe78beb4d349ed428ef277cb395d9e37feeccdc61cf0392e952f8",
+        "notes": "Myia recherche les mises à jour au démarrage et depuis À propos. Le défilement sur Android a été retravaillé.",
+        "signature": "GgfB1fCSHSvdOB4oJfEsXtXHWvc38Vb6PDZ5w0y1z6fwbNWVarGCOZRVXONeutXZkmoliZdVVsCJcjIyPfu4sBnw5TdwKgfik9eYlXeqj0EqzNjbXrgz8oji7IJbnCqDrd+Xk73ji7mfTlE42Pfcmf+oWPyQ9Lsht9KoSPzVefRJ2oe58SGKgRB5Cm//JmN7J+kc0Hp+bpRpcdgGBr0zUdJ4/26XIUyd7L/W/gVyI6fxG4yg7cr16cALlnIYsDTiKR7pYNYbes7PzEmXDztdWFddUiA61qSuCGlDFYg92Rnm9nWmi+M/7y0/P5kFTSYpVk2UJ8j+Ses2+lxE3FpNABc+t4iCQEnbiHWP24iXNsX+UX7bl9S7ICYz0F3fdgyulfINubh3AW1R/zXjLaS1IglM+Rh2+8Ze0Gob1eYA+R+xlZ3/aCE1hZbXkEh2dr6HX9GlgjS0SsgzLcAYy5wFUDNAMFJR+c1BgQNyI/rz/44MsTUzKiFvXcWAk/8fSbr/"
+      },
+      "windows": {
+        "version": "1.6.0",
+        "code": 0,
+        "date": "2026-12-12",
+        "url": "https://atelier-oteka.github.io/telechargements/Myia-Installation-1.6.0.exe",
+        "size": 2402236,
+        "sha256": "889fcd5cccb0df067882166294d7a3c8761c208e26c4f2000e99d7639e562c60",
+        "notes": "Myia recherche les mises à jour au démarrage et depuis À propos. Le défilement sur Android a été retravaillé.",
+        "signature": "AA70hp/dT/OIWwaNZnqi/cpPZ6rGEcD/vEufXwi8pmzdaIENfadeI0s3DqnPBlqu+3O8m3mhUexGkMa1pPNZUyGNM475KgGQR2Qpu5/Yk5u+zZMiE9nvnG6ht1Y2TrfJZLzhz1IagEv8dYFnvsz0BMeWNlCsOQhCoVDSb0LMjSrvPG/cHe3jiWkDJGYaM+2lPMx/I+ivmJEocgNYJ8GpFp0U9LpoPIDP4otDe7p7dQp+B+FQjemcTEK4yh+PGcIXQ8sdh/nIN1upFlfd1U/tuloghTI5wqV2O4XSXHDuBdng0pVnycv7oMJyOxDXAwUzTyiL2SqpKF1IER2lHsJ7YWrJFxP8HVEhcQmgWRDyV2G/2yeVebO3B/Vod8tFLbYBK0QT/ywIX+lPgulUUDxFDEW67PlFiyXtjo6EJXg37tL6XXfDuxsd/pFfa45WcxHEN9CgjxwP0OhBaiBOeHW24LPOw44mDdrZYOJJ0qeqVkaAU1XfMxJryWCidIr9D86z"
+      }
+    }
+  }
+}
