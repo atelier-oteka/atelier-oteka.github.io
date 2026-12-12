@@ -1,22 +1,70 @@
+const categories = document.querySelectorAll("[data-category], [data-filtre]");
+const plateformes = document.querySelectorAll("[data-platform]");
+const recherche = document.querySelector('input[type="search"]');
+const compteur = document.getElementById("result");
+const vide = document.querySelector("#empty, #vide");
+const reinitialiser = document.querySelector(".reset");
+const tous = categories[0];
+let categorie = tous;
+let plateforme = null;
 
-const cards = Array.from(document.querySelectorAll("article"));
-const tabs = Array.from(document.querySelectorAll("[data-category]"));
-const devices = Array.from(document.querySelectorAll("[data-platform]"));
-const query = document.getElementById("q");
-let group = "-1", device = "";
-function normalize(value) { return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-function render() {
- const needle = normalize(query.value.trim());
- let count = 0;
- for (const card of cards) {
-   card.hidden = !(group === "-1" || card.dataset.group === group) || !!(device && device !== card.dataset.device) || !normalize(card.textContent).includes(needle);
-   if (!card.hidden) count++;
- }
- for (const button of tabs) button.setAttribute("aria-pressed", String(button.dataset.category === group));
- for (const button of devices) button.setAttribute("aria-pressed", String(button.dataset.platform === device));
- document.getElementById("result").textContent = count + (count > 1 ? " créations" : " création");
- document.getElementById("empty").hidden = count !== 0;
+function normaliser(texte) {
+  return texte.normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/['’ʼ\s-]+/g, "")
+    .toLowerCase().trim();
 }
-for (const button of tabs) button.onclick = () => {group = button.dataset.category; device = ""; render();};
-for (const button of devices) button.onclick = () => {group = "0"; device = button.dataset.platform; render();};
-query.addEventListener("input", render); render();
+
+function groupe(bouton) {
+  return bouton.dataset.category ?? bouton.dataset.filtre;
+}
+
+// Préparer une seule fois les champs utiles, sans indexer les anciens numéros de version.
+const fiches = Array.from(document.querySelectorAll("article[data-group]"), fiche => {
+  const champs = fiche.querySelectorAll("h2, h3, .body p, .carte__desc, .features p, .meta, .badge, .carte__infos span, a[download]");
+  const textes = [fiche.dataset.genre, fiche.dataset.device, ...Array.from(champs, el => el.textContent)];
+  return { fiche, texte: textes.filter(Boolean).map(normaliser).join(" ") };
+});
+
+function afficher() {
+  const mots = recherche.value.split(/\s+/).map(normaliser).filter(Boolean);
+  let nombre = 0;
+  for (const { fiche, texte } of fiches) {
+    const bonneCategorie = categorie === tous || fiche.dataset.group === groupe(categorie);
+    const bonSupport = !plateforme || fiche.dataset.device === plateforme.dataset.platform;
+    fiche.hidden = !bonneCategorie || !bonSupport || !mots.every(mot => texte.includes(mot));
+    if (!fiche.hidden) nombre++;
+  }
+  for (const bouton of categories) bouton.setAttribute("aria-pressed", String(bouton === categorie));
+  for (const bouton of plateformes) bouton.setAttribute("aria-pressed", String(bouton === plateforme));
+  compteur.firstChild.nodeValue = nombre;
+  compteur.lastElementChild.textContent = nombre > 1 ? " créations" : " création";
+  reinitialiser.hidden = categorie === tous && !recherche.value;
+  vide.hidden = nombre !== 0;
+}
+
+for (const bouton of categories) {
+  bouton.hidden = bouton !== tous && !fiches.some(({ fiche }) => fiche.dataset.group === groupe(bouton));
+  bouton.addEventListener("click", () => {
+    categorie = bouton;
+    plateforme = null;
+    afficher();
+  });
+}
+for (const bouton of plateformes) {
+  bouton.addEventListener("click", () => {
+    categorie = document.querySelector('[data-category="0"]');
+    plateforme = plateforme === bouton ? null : bouton;
+    afficher();
+  });
+}
+recherche.addEventListener("input", afficher);
+reinitialiser.addEventListener("click", () => {
+  recherche.value = "";
+  categorie = tous;
+  plateforme = null;
+  afficher();
+  recherche.focus({ preventScroll: true });
+});
+afficher();
+for (const zone of document.querySelectorAll("[data-interactif]")) zone.hidden = false;

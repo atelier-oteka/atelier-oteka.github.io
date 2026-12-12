@@ -3,29 +3,281 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Téléchargements Windows et Android — L’Atelier d’Oteka</title>
   <meta name="description" content="Téléchargez les jeux et logiciels de Franck pour Windows et Android et consultez leur historique.">
-  <meta name="theme-color" content="#15131c">
-  <link rel="icon" href="images/logo.svg">
+  <link rel="canonical" href="https://atelier-oteka.github.io/telechargements.html">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="L’Atelier d’Oteka">
+  <meta property="og:title" content="Téléchargements Windows et Android — L’Atelier d’Oteka">
+  <meta property="og:description" content="Téléchargez les jeux et logiciels de Franck pour Windows et Android et consultez leur historique.">
+  <meta property="og:url" content="https://atelier-oteka.github.io/telechargements.html">
+  <meta property="og:image" content="https://atelier-oteka.github.io/images/partage/telechargements.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="L’atelier au coucher du soleil — Téléchargements">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Téléchargements Windows et Android — L’Atelier d’Oteka">
+  <meta name="twitter:description" content="Téléchargez les jeux et logiciels de Franck pour Windows et Android et consultez leur historique.">
+  <meta name="twitter:image" content="https://atelier-oteka.github.io/images/partage/telechargements.jpg">
+  <meta name="twitter:image:alt" content="L’atelier au coucher du soleil — Téléchargements">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://atelier-oteka.github.io/#site","name":"L’Atelier d’Oteka","url":"https://atelier-oteka.github.io/","inLanguage":"fr"},{"@type":"CollectionPage","@id":"https://atelier-oteka.github.io/telechargements.html#page","url":"https://atelier-oteka.github.io/telechargements.html","name":"Téléchargements Windows et Android — L’Atelier d’Oteka","description":"Téléchargez les jeux et logiciels de Franck pour Windows et Android et consultez leur historique.","inLanguage":"fr","image":"https://atelier-oteka.github.io/images/partage/telechargements.jpg","isPartOf":{"@id":"https://atelier-oteka.github.io/#site"},"mainEntity":{"@type":"ItemList","numberOfItems":6,"itemListElement":[{"@type":"ListItem","position":1,"name":"Optimeo","url":"https://atelier-oteka.github.io/optimeo.html"},{"@type":"ListItem","position":2,"name":"Grind Poker","url":"https://atelier-oteka.github.io/grind-poker.html"},{"@type":"ListItem","position":3,"name":"Mainscope","url":"https://atelier-oteka.github.io/mainscope.html"},{"@type":"ListItem","position":4,"name":"Fluidoscope","url":"https://atelier-oteka.github.io/fluidoscope.html"},{"@type":"ListItem","position":5,"name":"Myia","url":"https://atelier-oteka.github.io/myia.html"},{"@type":"ListItem","position":6,"name":"Hold’Up","url":"https://atelier-oteka.github.io/hold-up.html"}]}}]}</script>
+  <meta name="theme-color" content="#0c121e">
+  <link rel="icon" href="images/monogramme.svg">
+  <link rel="preload" as="font" href="polices/manrope.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="images/atelier.webp" fetchpriority="high">
   <link rel="stylesheet" href="css/atelier.css">
-  <title>Téléchargements — L’Atelier d’Oteka</title>
+  <script>try { if (localStorage.getItem("oteka-theme") === "clair") document.documentElement.dataset.theme = "clair" } catch {}</script>
 </head>
-<body><header class="top"><div class="wrap topline">
-  <a class="brand" href="index.html"><img src="images/logo.svg" width="30" height="30" alt="">L’Atelier d’Oteka</a>
-  <nav class="mainnav" aria-label="Navigation principale">
-    <a href="index.html#catalogue">Catalogue</a>
-    <a href="telechargements.html" aria-current="page">Téléchargements</a>
-  </nav>
-</div></header>
-<main>
-  <section class="download-hero"><div class="wrap"><a class="back" href="index.html#catalogue">← Retour au catalogue</a>
-  <h1>Téléchargements<span class="dot">.</span></h1><p>Mes jeux et logiciels pour Windows et Android, avec leur historique de versions.</p></div></section>
-  <section class="wrap collection" id="creations" aria-label="Fichiers à télécharger">
-    <div class="tools"><div class="filtres" role="group" aria-label="Filtrer par type">
-          <button class="filtre actif" data-filtre="tous">Tous <span class="compteur" data-compteur="tous">0</span></button>
-          <button class="filtre" data-filtre="logiciel">Logiciels <span class="compteur" data-compteur="logiciel">0</span></button>
-          <button class="filtre" data-filtre="jeu">Jeux <span class="compteur" data-compteur="jeu">0</span></button>
-        </div><label class="search"><span aria-hidden="true" class="lens"></span><input id="recherche" type="search" aria-label="Rechercher un téléchargement" placeholder="Rechercher un téléchargement"></label></div>
-    <div id="grille" class="grille" aria-live="polite"></div><p id="vide" class="empty" hidden></p>
-  </section><section class="wrap about" id="apropos"><h2>À propos</h2><p id="site-apropos"></p></section>
-</main><footer><div class="wrap foot"><a class="brand" href="index.html"><img src="images/logo.svg" width="25" height="25" alt="">L’Atelier d’Oteka</a><a href="telechargements.html#creations">Téléchargements et versions</a></div></footer>
-<script src="js/creations.js"></script><script src="js/app.js"></script></body></html>
+<body>
+  <header class="top">
+    <div class="wrap topline">
+      <a class="brand" href="index.html"><img src="images/monogramme.svg" width="40" height="38" alt="">L’Atelier d’Oteka</a>
+      <nav class="mainnav" aria-label="Navigation principale">
+        <a href="index.html#catalogue"><svg class="ico ico-grille" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>Catalogue</a>
+        <a href="telechargements.html" aria-current="page"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Téléchargements</a>
+      </nav>
+      <button type="button" class="theme" aria-label="Activer le thème clair" data-interactif hidden><svg class="ico ico-soleil" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><svg class="ico ico-lune" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero compact">
+      <div class="wrap hero-inner">
+        <a class="back" href="index.html#catalogue"><svg class="ico ico-retour" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg> Retour au catalogue</a>
+        <h1>Téléchargements<em>.</em></h1>
+        <p class="intro">Versions pour Windows et Android, fonctionnalités et historique.</p>
+      </div>
+    </section>
+    <section id="creations" class="wrap collection" aria-labelledby="titre-liste">
+      <div class="sectionhead">
+        <div class="results">
+          <h2 id="titre-liste">Jeux et logiciels</h2>
+          <p aria-live="polite" aria-atomic="true" id="result">6<span class="sr-only"> créations</span></p>
+          <button class="reset" type="button" hidden>Tout afficher</button>
+        </div>
+        <label class="search" data-interactif hidden><svg class="ico ico-recherche" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Rechercher un téléchargement" placeholder="Rechercher…"></label>
+      </div>
+      <div class="tools" data-interactif hidden>
+        <div class="bar" role="group" aria-label="Catégories">
+          <button data-filtre="tous"><svg class="ico ico-grille" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>Tous</button>
+          <button data-filtre="logiciel"><svg class="ico ico-logiciels" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.1m3 0h.1"/></svg>Logiciels</button>
+          <button data-filtre="jeu"><svg class="ico ico-jeux" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8c3 0 4 2 5 6l1 5c.3 2-1.6 3.6-3.4 2l-3.1-3h-7l-3.1 3C3.6 20.6 1.7 19 2 17l1-5c1-4 2-6 5-6ZM6 11h4m-2-2v4m7-1h.1m2.8-2h.1"/></svg>Jeux</button>
+        </div>
+      </div>
+      <div class="grille">
+        <article class="carte" data-group="logiciel" data-genre="Utilitaire" data-device="PC">
+          <img class="carte__image" src="images/optimeo.png" alt="" loading="lazy">
+          <div class="carte__corps">
+            <div class="carte__infos"><span class="badge">Logiciel</span><span>v1.4.1</span><span>12 déc. 2026</span></div>
+            <h3 class="carte__titre"><a class="lien-fiche" href="optimeo.html">Optimeo<svg class="ico ico-suite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>
+            <p class="carte__desc">Suivez les performances de votre PC, repérez les gros fichiers et ajustez vos réglages avec les profils Gaming et Bureautique.</p>
+            <div class="carte__infos"><span>Windows 10 / 11 (64 bits)</span></div>
+          </div>
+          <div class="actions"><a class="bouton" download href="telechargements/Optimeo-Installation-1.4.1.exe" aria-label="Télécharger Optimeo pour Windows · 308,7 Kio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Windows <span>308,7 Kio</span></a></div>
+          <div class="detail">
+            <details class="features"><summary>Fonctionnalités</summary><p>Le tableau de bord explique la note de votre PC. Consultez les recommandations, choisissez les réglages à appliquer et comparez les résultats avec les diagnostics précédents.</p><ul class="carte__points"><li>Retrouvez les 30 derniers diagnostics et suivez la charge du processeur, la mémoire et l’espace disque.</li><li>Identifiez les 50 fichiers les plus volumineux d’un dossier sans les supprimer.</li><li>Comparez les recommandations des profils Gaming et Bureautique avant de les appliquer.</li><li>Consultez les conseils pour chaque programme au démarrage et annulez un changement depuis l’historique.</li><li>Suivez les étapes de désinstallation d’Unreal Engine dans Epic Games.</li></ul></details>
+            <details class="historique">
+      <summary>Historique des versions</summary>
+      <ul class="historique__liste">
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.4.1</strong><span>12 déc. 2026</span></div>
+      <ul><li>Profils Gaming et Bureautique avec sélection des réglages avant confirmation.</li><li>Recherche de fichiers volumineux et historique local des performances.</li><li>Conseils pour les applications au démarrage et explication de la note du PC.</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.2.1</strong><span>22 nov. 2026</span></div>
+      <ul><li>Sauvegarde avant modification et contrôle des droits de l’historique</li><li>Signalement des vérifications incomplètes et des mises à jour partielles</li><li>Nettoyage protégé contre les jonctions et désinstallation guidée pour Epic et les applications du compte utilisateur</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.1.1</strong><span>17 sept. 2026</span></div>
+      <ul><li>Correction d&#39;une erreur au lancement lors de l&#39;analyse automatique du tableau de bord</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.1.0</strong><span>17 sept. 2026</span></div>
+      <ul><li>Nouvelle interface : menu latéral avec icônes et compteurs</li><li>Tableau de bord : note de santé, gains possibles, matériel et recommandations, avec analyse au lancement</li><li>Pastilles d&#39;état colorées, icônes de catégorie et listes plus lisibles</li><li>Recherche et listes déroulantes en thème sombre, messages pour les pages vides</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.0.0</strong><span>17 sept. 2026</span></div>
+      <ul><li>Première version : Tout optimiser avec vérification, rapport, mises à jour, logiciels et jeux, installateur</li></ul>
+    </li></ul>
+    </details>
+          </div>
+          <p class="carte__note">Fermez Optimeo avant la mise à jour. L’installateur demande les droits administrateur et ne porte pas de signature numérique. Les nettoyages de fichiers sont définitifs.</p>
+        </article>
+        <article class="carte" data-group="logiciel" data-genre="Poker" data-device="PC">
+          <img class="carte__image" src="images/grind-poker.png?v=2026-09-29" alt="" loading="lazy">
+          <div class="carte__corps">
+            <div class="carte__infos"><span class="badge">Logiciel</span><span>v1.0.1</span><span>22 nov. 2026</span></div>
+            <h3 class="carte__titre"><a class="lien-fiche" href="grind-poker.html">Grind Poker<svg class="ico ico-suite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>
+            <p class="carte__desc">Suivi de bankroll, cours et entraînement chronométré au poker.</p>
+            <div class="carte__infos"><span>Windows 10 / 11 (64 bits)</span></div>
+          </div>
+          <div class="actions"><a class="bouton" download href="telechargements/GrindPoker-Installation-1.0.1.exe" aria-label="Télécharger Grind Poker pour Windows · 649,5 Kio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Windows <span>649,5 Kio</span></a></div>
+          <div class="detail">
+            <details class="features"><summary>Fonctionnalités</summary><p>Suivez votre budget de tournoi et adaptez vos droits d’entrée à vos résultats. Sur la table d’entraînement, le chronomètre vous laisse quelques secondes pour choisir votre action. Vous pouvez ensuite rejouer vos erreurs.</p><ul class="carte__points"><li>Installation avec raccourci sur le Bureau et option de désinstallation</li><li>Bankroll : paliers de buy-in automatiques, alertes, courbe, stats et export CSV</li><li>École : 12 cours, guide « Que faire ? » pour 120 situations préflop, exercices illimités</li><li>Entraînement sur table 6-max : préflop et après-flop illimités, 30 coups complets, chrono 15/10/7 s</li><li>Progression de débutant à expert avec des exercices ciblés sur vos points faibles</li><li>Données dans un fichier avec sauvegardes datées, restaurables depuis le logiciel</li></ul></details>
+            <details class="historique">
+      <summary>Historique des versions</summary>
+      <ul class="historique__liste">
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.0.1</strong><span>22 nov. 2026</span></div>
+      <ul><li>Sauvegarde des tournois confirmée et résultat réinitialisé après chaque saisie</li><li>Pause automatique du chrono lorsque la table est masquée</li><li>Tirages couleur et scénario AQo corrigés</li><li>Mise à jour Windows avec reprise du carnet existant</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.0.0</strong><span>29 sept. 2026</span></div>
+      <ul><li>Première version : bankroll, école, entraînement sur table avec chrono, niveau et points faibles</li></ul>
+    </li></ul>
+    </details>
+          </div>
+          <p class="carte__note">Conçu pour les tournois 6 joueurs Monster Stack en petites limites. L&#39;installateur ne demande aucun droit administrateur et conserve vos données en cas de désinstallation. Grind Poker aide à apprendre, il ne garantit aucun gain.</p>
+        </article>
+        <article class="carte" data-group="logiciel" data-genre="Poker" data-device="PC">
+          <img class="carte__image" src="images/mainscope-1.0.0.png" alt="" loading="lazy">
+          <div class="carte__corps">
+            <div class="carte__infos"><span class="badge">Logiciel</span><span>v2.3.1</span><span>22 nov. 2026</span></div>
+            <h3 class="carte__titre"><a class="lien-fiche" href="mainscope.html">Mainscope<svg class="ico ico-suite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>
+            <p class="carte__desc">Étudiez une situation de poker à partir de votre position, de votre tapis et de votre main.</p>
+            <div class="carte__infos"><span>Windows 10 / 11 (64 bits)</span></div>
+          </div>
+          <div class="actions"><a class="bouton" download href="telechargements/Mainscope-Installation-2.3.1.exe" aria-label="Télécharger Mainscope pour Windows · 591 Kio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Windows <span>591 Kio</span></a></div>
+          <div class="detail">
+            <details class="features"><summary>Fonctionnalités</summary><p>Indiquez votre position à la table, votre tapis et vos deux cartes. Mainscope propose alors une action à étudier, comme ouvrir, se coucher ou miser. Le mode complet permet de revenir sur la situation en détail.</p><ul class="carte__points"><li>Installation avec raccourci sur le Bureau et option de désinstallation</li><li>Tableaux d&#39;ouverture et de réaction : 6 positions, votre nombre exact de grosses blindes</li><li>Après le flop : vos chances réelles contre le nombre d&#39;adversaires indiqué</li><li>Les 66 niveaux du Monster Stack Winamax embarqués : votre M et votre rang en découlent</li><li>Carnet : bankroll, historique des tournois, ROI, sauvegardes restaurables</li><li>Deux modes : réduit pour jouer vite, complet pour analyser juste</li></ul></details>
+            <details class="historique">
+      <summary>Historique des versions</summary>
+      <ul class="historique__liste">
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v2.3.1</strong><span>22 nov. 2026</span></div>
+      <ul><li>Le carnet est enregistré dès la saisie. En cas d’échec, un bouton permet de réessayer.</li><li>Une copie protège l’historique avant son effacement.</li><li>La mise à jour Windows conserve la bankroll, les tournois et les sauvegardes existantes.</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v2.3.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Le tapis se donne au nombre exact de grosses blindes, au clavier ou d&#39;un pas à la fois</li><li>Le mode réduit garde ses trois paliers ; passer d&#39;un mode à l&#39;autre reporte la valeur</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v2.2.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Le tapis ne se saisit plus qu&#39;en grosses blindes : le champ en jetons faisait double emploi</li><li>Le niveau du tournoi traduit le reste dans cette unité : votre M, votre rang face au tapis moyen</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v2.1.1</strong><span>20 sept. 2026</span></div>
+      <ul><li>Les quatre couleurs sont accessibles sur chaque carte : le clic fait tourner l&#39;enseigne de la carte cliquée, et le tableau 13 × 13 suit</li><li>Quand l&#39;enregistrement tardif est fermé, les deux cases de la seconde chance sont grisées : la question ne se pose plus</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v2.1.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Les couleurs se choisissent : un clic sur une carte de votre main fait tourner son enseigne</li><li>Le tapis moyen du tournoi se lit sur la table et se saisit en jetons, au lieu d&#39;être estimé de travers</li><li>Le champ Entrants disparaît : le nombre de joueurs restants suffit</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v2.0.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Vrai installateur Windows : raccourci sur le Bureau et dans le menu Démarrer, désinstallation propre</li><li>Carnet de tournoi : bankroll, historique, ROI, part de tournois dans les places, buy-in conseillé</li><li>Sauvegardes datées du carnet dans un fichier, restaurables depuis le logiciel</li><li>La bulle entre dans le calcul : la prime de survie monte à l&#39;approche des places payées</li><li>Barre d&#39;état permanente et ouverture en plein écran</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.4.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Les 66 niveaux du Monster Stack Winamax sont embarqués, blindes et antes</li><li>Votre tapis en grosses blindes est calculé : niveau + jetons, plus d&#39;estimation</li><li>Votre M s&#39;affiche : combien d&#39;orbites vous pouvez encore laisser passer</li><li>Tapis moyen calculé à partir des entrants et des joueurs restants</li><li>La re-entry entre dans le calcul tant que l&#39;enregistrement tardif court</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.3.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Mode réduit : trois réglages seulement pour rester jouable en direct</li><li>Ce qui n&#39;est plus demandé est supposé, et affiché à l&#39;écran : aucune hypothèse cachée</li><li>Marge de prudence sur les seuils du mode réduit, et avertissement dans les cas limites</li><li>Bascule d&#39;un mode à l&#39;autre à tout moment, sans perdre ses réglages</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.2.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Le tapis se règle en grosses blindes, de 6 à 100+, au lieu de trois paliers</li><li>Un quatrième tableau, plus large, quand le tapis est à bout de course</li><li>Tapis ou fold à 15 BB et moins ; entre 11 et 15 BB, suivre reste suivre</li><li>Nouveau réglage : votre tapis face au tapis moyen du tournoi</li><li>Prime de survie progressive selon le nombre de blindes restantes</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.1.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Une paire au tableau n&#39;est plus annoncée comme la vôtre</li><li>L&#39;équité correspond à votre situation : vous indiquez le nombre d&#39;adversaires</li><li>Plus d&#39;action impossible : un réglage distingue ouverture, mise et relance</li><li>Tableaux de réaction, position BB, et tapis après le flop à tapis court</li><li>Précision triplée : 60 000 tirages, erreur type d&#39;environ 0,2 point</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.0.0</strong><span>20 sept. 2026</span></div>
+      <ul><li>Première version : verdict préflop par tableau, verdict postflop par simulation</li><li>15 tableaux d&#39;ouverture selon la position et la profondeur de tapis</li><li>Prime de survie : les seuils montent quand le tapis baisse</li><li>Tableau des mains 13 × 13 et nom de la main en clair</li></ul>
+    </li></ul>
+    </details>
+          </div>
+          <p class="carte__note">Conçu pour le tournoi 6 joueurs, format Monster Stack, en petites limites. L&#39;installateur ne demande aucun droit administrateur et conserve vos données en cas de désinstallation. Mainscope aide à décider, il ne garantit aucun gain.</p>
+        </article>
+        <article class="carte" data-group="logiciel" data-genre="Affichage" data-device="PC">
+          <img class="carte__image" src="images/fluidoscope.png" alt="" loading="lazy">
+          <div class="carte__corps">
+            <div class="carte__infos"><span class="badge">Logiciel</span><span>v1.2.0</span><span>22 nov. 2026</span></div>
+            <h3 class="carte__titre"><a class="lien-fiche" href="fluidoscope.html">Fluidoscope<svg class="ico ico-suite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>
+            <p class="carte__desc">Comparez trois scènes de 24 à 240 FPS avec des pistes colorées et un ralenti.</p>
+            <div class="carte__infos"><span>Windows 10 / 11</span></div>
+          </div>
+          <div class="actions"><a class="bouton" download href="telechargements/Fluidoscope-1.2.0.exe" aria-label="Télécharger Fluidoscope pour Windows · 47,5 Kio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Windows <span>47,5 Kio</span></a></div>
+          <div class="detail">
+            <details class="features"><summary>Fonctionnalités</summary><p>Observez le même mouvement sur plusieurs pistes, chacune à une cadence différente. Passez au ralenti et activez les traces pour repérer les écarts entre deux images.</p><ul class="carte__points"><li>3 scènes : panoramique, rotation et visée</li><li>Ralenti ×0,1 et traces pour voir le saut entre deux images</li><li>Simulation de saccades, pour comprendre le 1 % low</li><li>Temps par image, déplacement et ruban des images présentées</li><li>Aucune installation, aucune connexion : un seul fichier à lancer</li></ul></details>
+            <details class="historique">
+      <summary>Historique des versions</summary>
+      <ul class="historique__liste">
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.2.0</strong><span>22 nov. 2026</span></div>
+      <ul><li>Pistes colorées et réglages latéraux</li><li>Cadence de rendu actualisée pendant la lecture</li><li>Changement de vitesse continu et rendu suspendu en pause</li><li>Lanceur Windows indépendant de Python</li></ul>
+    </li>
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.0.0</strong><span>18 sept. 2026</span></div>
+      <ul><li>Première version : 8 tranches de 24 à 240 FPS</li><li>Scènes Panoramique, Rotation et Visée</li><li>Traces, ralenti ×0,1, saccades simulées et ruban d&#39;images</li><li>Mesure de la fréquence de l&#39;écran au démarrage</li></ul>
+    </li></ul>
+    </details>
+          </div>
+          <p class="carte__note">Le lanceur ouvre Fluidoscope dans une fenêtre Edge ou dans le navigateur par défaut. L’application fonctionne hors ligne.</p>
+        </article>
+        <article class="carte" data-group="logiciel" data-genre="Formation" data-device="Mobile et PC">
+          <img class="carte__image" src="images/myia.png" alt="" loading="lazy">
+          <div class="carte__corps">
+            <div class="carte__infos"><span class="badge">Logiciel</span><span>v1.1.1</span><span>22 nov. 2026</span></div>
+            <h3 class="carte__titre"><a class="lien-fiche" href="myia.html">Myia<svg class="ico ico-suite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>
+            <p class="carte__desc">Apprenez à utiliser l’IA avec des leçons courtes, des cas pratiques et des quiz.</p>
+            <div class="carte__infos"><span>Windows 10 / 11 (64 bits) et Android 7 ou ultérieur</span></div>
+          </div>
+          <div class="actions"><a class="bouton" download href="telechargements/Myia-Installation-1.1.1.exe" aria-label="Télécharger Myia pour Windows · 2,3 Mio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Windows <span>2,3 Mio</span></a>
+          <a class="bouton" download href="telechargements/Myia-1.1.1.apk" aria-label="Télécharger Myia pour Android · 124,4 Kio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Android <span>124,4 Kio</span></a></div>
+          <div class="detail">
+            <details class="features"><summary>Fonctionnalités</summary><p>Choisissez l’un des quatre parcours, puis passez de la théorie à la pratique avec 32 leçons et 12 cas concrets. Les quiz vous permettent de vérifier vos acquis à votre rythme.</p><ul class="carte__points"><li>30 prompts à copier et 9 quiz de module</li><li>Contenu accessible hors ligne et progression enregistrée sur l’appareil</li></ul></details>
+            <details class="historique">
+      <summary>Historique des versions</summary>
+      <ul class="historique__liste">
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v1.1.1</strong><span>22 nov. 2026</span></div>
+      <ul><li>Installation sur Windows et Android, reprise des leçons et sauvegarde de la progression.</li></ul>
+    </li></ul>
+    </details>
+          </div>
+          <p class="carte__note">Windows utilise Microsoft Edge WebView2. Sur Android, ouvrez le fichier APK pour installer Myia.</p>
+        </article>
+        <article class="carte" data-group="jeu" data-genre="Poker" data-device="PC">
+          <img class="carte__image" src="images/holdup.png?v=2026-09-29" alt="" loading="lazy">
+          <div class="carte__corps">
+            <div class="carte__infos"><span class="badge">Jeu</span><span>v0.5.0</span><span>29 sept. 2026</span></div>
+            <h3 class="carte__titre"><a class="lien-fiche" href="hold-up.html">Hold’Up<svg class="ico ico-suite" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></h3>
+            <p class="carte__desc">Apprenez le poker en jouant un tournoi contre des adversaires virtuels avec un coach.</p>
+            <div class="carte__infos"><span>Windows 10 / 11 (64 bits)</span></div>
+          </div>
+          <div class="actions"><a class="bouton" download href="telechargements/HoldUp-Installation-0.5.0.exe" aria-label="Télécharger Hold’Up pour Windows · 44,5 Mio"><svg class="ico ico-telecharger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></svg>Télécharger pour Windows <span>44,5 Mio</span></a></div>
+          <div class="detail">
+            <details class="features"><summary>Fonctionnalités</summary><p>Participez à un tournoi de Texas Hold’em No Limit face à des adversaires virtuels. À chaque décision, le coach peut vous guider ou vous laisser jouer avant de commenter votre choix.</p><ul class="carte__points"><li>Installation sans droits administrateur avec raccourci sur le Bureau</li><li>Tournoi Monster Stack de 100 joueurs (66 niveaux, 15 places payées) ou partie rapide à 6</li><li>Coach en trois modes (guidé, correction, silencieux), avec le bilan de chaque main</li><li>À la bulle, le coach et les adversaires tiennent compte des prix du tournoi (ICM)</li><li>Cinq styles d&#39;adversaires, du Roc au Maniaque, qui ne voient jamais vos cartes</li><li>École de poker en trois chapitres, exercices, mini-examens et diplôme Fondations</li></ul></details>
+            <details class="historique">
+      <summary>Historique des versions</summary>
+      <ul class="historique__liste">
+    <li class="historique__version">
+      <div class="historique__entete"><strong>v0.5.0</strong><span>29 sept. 2026</span></div>
+      <ul><li>Première version publiée : tournoi de 100 joueurs et partie rapide, coach, école (module 1 et diplôme Fondations), jeu à la bulle avec l&#39;ICM</li></ul>
+    </li></ul>
+    </details>
+          </div>
+          <p class="carte__note">Jeu hors ligne, sans argent réel : Hold&#39;Up apprend à jouer, il ne garantit aucun gain. L&#39;installateur ne demande aucun droit administrateur et conserve vos données (progression, bankroll) en cas de mise à jour ou de désinstallation. Cet installateur Windows ne porte pas de signature numérique.</p>
+        </article>
+      </div>
+      <p class="empty" id="vide" hidden>Aucun résultat. Essayez un autre mot ou effacez les filtres.</p>
+    </section>
+    <section class="wrap about" id="apropos"><h2>À propos</h2><p>Je crée des logiciels et des jeux sur mon temps libre.</p></section>
+  </main>
+  <footer>
+    <div class="wrap foot"><a class="brand" href="index.html"><img src="images/monogramme.svg" width="40" height="38" alt="">L’Atelier d’Oteka</a>
+      <nav class="footlinks" aria-label="Liens de pied de page">
+        <a href="index.html#catalogue">Retour au catalogue</a>
+        <a href="mentions-legales.html">Mentions légales</a>
+        <a href="mentions-legales.html#confidentialite">Confidentialité</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="js/theme.js"></script>
+  <script src="js/catalogue.js"></script>
+</body>
+</html>
