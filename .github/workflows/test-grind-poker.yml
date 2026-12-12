@@ -1,0 +1,70 @@
+name: Vérification MSI Grind Poker 1.2.0
+on:
+  push:
+    branches: ['verification-grind-poker-1.2.0']
+permissions: {}
+jobs:
+  installation:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - name: Installation, désinstallation, réinstallation et mise à jour
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') {
+            throw 'Ce contrôle est réservé à un runner Windows jetable hébergé par GitHub.'
+          }
+          $work = Join-Path $env:RUNNER_TEMP 'GrindPokerQA'
+          New-Item $work -ItemType Directory | Out-Null
+          Set-Location $work
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\GrindPoker\GrindPoker.exe'
+          $folder = Join-Path $env:APPDATA 'GrindPoker'
+          $book = Join-Path $folder 'carnet.json'
+          $backup = Join-Path $folder 'sauvegardes\carnet-2026-01-01_12-00-00.json'
+          $links = @((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Grind Poker.lnk'),(Join-Path ([Environment]::GetFolderPath('Programs')) 'Grind Poker.lnk'))
+          if ((Test-Path $exe) -or (Test-Path $folder) -or (Test-Path $links[0]) -or (Test-Path $links[1])) {throw 'Profil déjà utilisé'}
+          $hashes = @{
+           '1.0.2' = 'D3A18C47270B68337BA784BF166BF3F5E3D3DD3EA009A993368AF8DC7F552F10'
+           '1.2.0' = 'DA31BB22524E588898205D8806BEC926533712C18EE5FB88639EA11635D3984A'
+          }
+          foreach ($version in $hashes.Keys) {
+            $name = "GrindPoker-Installation-$version.exe"
+            Invoke-WebRequest "https://raw.githubusercontent.com/atelier-oteka/atelier-oteka.github.io/6c1416763243dfb20016189fa99ad905ba59eaf7/telechargements/$name" -OutFile $name -UseBasicParsing
+            if ((Get-FileHash $name).Hash -ne $hashes[$version]) {throw "Empreinte $version"}
+            $a = [Reflection.Assembly]::LoadFile((Resolve-Path $name).Path)
+            $s = $a.GetManifestResourceStream('GrindPoker.msi')
+            $f = [IO.File]::Create((Join-Path $work "$version.msi"))
+            try {$s.CopyTo($f)} finally {$s.Dispose();$f.Dispose()}
+          }
+          $sh = New-Object -ComObject WScript.Shell
+          function Test-Installation([string]$version,[string]$operation) {
+            $op = if ($operation -eq 'remove') {'/x'} else {'/i'}
+            $more = if ($operation -eq 'upgrade') {'REINSTALL=ALL REINSTALLMODE=vomus'} else {''}
+            $log = "$version-$operation.log"
+            $p = Start-Process -FilePath msiexec.exe -ArgumentList "$op $version.msi $more /qn /norestart /L*v $log" -WorkingDirectory $work -WindowStyle Hidden -Wait -PassThru
+            if ($p.ExitCode -ne 0) {Get-Content $log -Tail 30;throw "MSI $($p.ExitCode)"}
+            $present = $operation -ne 'remove'
+            foreach ($path in @($exe)+$links) {
+              if ((Test-Path $path) -ne $present) {throw "État incorrect $path"}
+            }
+            if ($present) {
+              if ((Get-Item $exe).VersionInfo.FileVersion -ne "$version.0") {throw 'Version incorrecte'}
+              foreach ($path in $links) {if ($sh.CreateShortcut($path).TargetPath -ne $exe) {throw "Raccourci incorrect $path"}}
+            }
+            if ($script:initial) {
+              if ((Get-FileHash $book).Hash -ne $script:initial -or (Get-FileHash $backup).Hash -ne $script:initial) {throw 'Données modifiées'}
+            }
+            Write-Output "OK $version $operation"
+          }
+          Test-Installation '1.2.0' 'install'
+          New-Item -ItemType Directory -Force (Split-Path $backup) | Out-Null
+          '{"sessions":{"test":{"date":"2026-01-01","gain":1,"buyin":0.25}},"progress":{}}' | Set-Content $book -Encoding ascii
+          Copy-Item $book $backup
+          $script:initial = (Get-FileHash $book).Hash
+          Test-Installation '1.2.0' 'remove'
+          Test-Installation '1.2.0' 'reinstall'
+          Test-Installation '1.2.0' 'remove'
+          Test-Installation '1.0.2' 'install'
+          Test-Installation '1.2.0' 'upgrade'
+          Test-Installation '1.2.0' 'remove'
