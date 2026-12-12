@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory)][string]$WebView2Assemblies,
     [Parameter(Mandatory)][string]$WebView2Loader,
     [Parameter(Mandatory)][string]$Sortie
@@ -25,7 +25,7 @@ try {
     if ($LASTEXITCODE) {throw 'Compilation du constructeur MSI impossible'}
     & .\FabriquerMsi.exe GrindPoker.msi . payload.cab "$project\desktop\icon.ico"
     if ($LASTEXITCODE) {throw 'Création du MSI impossible'}
-    & $csc /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.Windows.Forms.dll "/win32icon:$project\desktop\icon.ico" "/win32manifest:$src\installation.manifest" /resource:GrindPoker.msi,GrindPoker.msi "/out:$output\GrindPoker-Installation-1.0.2.exe" "$src\Installer.cs"
+    & $csc /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.Windows.Forms.dll "/win32icon:$project\desktop\icon.ico" "/win32manifest:$src\installation.manifest" /resource:GrindPoker.msi,GrindPoker.msi "/out:$output\GrindPoker-Installation-1.2.0.exe" "$src\Installer.cs"
     if ($LASTEXITCODE) {throw 'Création de cet installateur impossible'}
 } finally {Pop-Location}
 

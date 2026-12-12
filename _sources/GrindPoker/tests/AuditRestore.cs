@@ -22,6 +22,20 @@ class TestDesktop {
         using(var form=(Form)Activator.CreateInstance(type,true)) {
             Func<string,object[],object> call=(name,values)=>type.GetMethod(name,BindingFlags.Instance|BindingFlags.NonPublic).Invoke(form,name=="Save"?new object[]{values[0],false}:values);
             if((string)call("ReadJson",new object[]{carnet})!=previous)throw new Exception("Lecture 1.0.0");
+            string valid = "{\"date\":\"2026-11-03\",\"score\":85,\"lv\":3,\"ok\":17,\"tot\":20}";
+            Func<string,string> notebook = item => "{\"sessions\":{},\"progress\":{\"ecole\":{\"entrainement\":{\"_prog\":{\"evals\":["+item+"]}}}}}";
+            call("ValidateNotebook",new object[]{notebook(valid)});
+            foreach (string bad in new[]{"null",valid.Replace(":3,",":5,"),valid.Replace("11-03","11-31"),valid.Replace(":17,",":21,"),valid.Replace(":85,",":101,"),"{}"}) {
+                try {
+                    type.GetMethod("Save",BindingFlags.Instance|BindingFlags.NonPublic)
+                        .Invoke(form,new object[]{notebook(valid+","+bad),true});
+                    throw new Exception("Copie acceptée avec évaluation invalide");
+                } catch(TargetInvocationException ex) {
+                    if(!(ex.InnerException is InvalidDataException))throw;
+                }
+                if(File.ReadAllText(carnet)!=previous)throw new Exception("Carnet modifié");
+            }
+            Console.WriteLine("01 : ancien carnet, évaluation valide et 6 copies refusées sans modification : OK");
             string copy=(string)call("Backup",new object[]{});
             call("Save",new object[]{"{\"sessions\":{},\"progress\":{}}"});
             call("Save",new object[]{(string)call("ReadJson",new object[]{Path.Combine(oldBackups,copy)})});
@@ -30,7 +44,7 @@ class TestDesktop {
             form.ShowInTaskbar=false;form.WindowState=FormWindowState.Minimized;form.Opacity=0;
             int exit=2;
             var view=(WebView2)form.Controls[0];
-            var timeout=new Timer{Interval=40000};
+            var timeout=new Timer{Interval=65000};
             timeout.Tick+=(s,e)=>{timeout.Stop();Console.WriteLine("Rendu WebView2 indisponible");Environment.Exit(2);};
             timeout.Start();
             form.Shown+=async(s,e)=>{
@@ -65,6 +79,38 @@ class TestDesktop {
                     await Task.Delay(350);
                     Console.WriteLine("Crossing "+await js("[list.length,replay(chrono()).br,$('br').textContent,$('lim').textContent,$('progtxt').textContent]"));
                     if(await js("replay(chrono()).br===50 && $('lim').textContent.includes('0,50')")!="true")throw new Exception("Palier incorrect");
+                    await js("done.add(3);logDecision('pre-open',true,700);store.set('entrainement',tstats)");
+                    await Task.Delay(500);
+                    string beforeReset=File.ReadAllText(carnet);
+                    string reset="go('tournois');$('bank-reset').click();$('bank-amount').value='50,00';$('bank-submit').click();$('bank-submit').click()";
+                    // Modification externe simulée sur le carnet fictif. La révision périmée doit bloquer l'opération.
+                    File.WriteAllText(carnet,beforeReset+" ");
+                    await js(reset);
+                    await Task.Delay(600);
+                    if(await js("!$('bank-error').hidden && !resetBusy && list.length===3")!="true" ||
+                        File.ReadAllText(carnet)!=beforeReset+" ")throw new Exception("Conflit de révision ignoré");
+                    await js("$('bank-cancel').click()");
+                    File.WriteAllText(carnet,beforeReset);
+                    await js(reset);
+                    await Task.Delay(800);
+                    if(await js("!resetDialog.open && !list.length && db.period().archives.length===1 && replay([]).lv===1")!="true")
+                        throw new Exception("Reset Windows "+await js("[$('bank-error').textContent,list.length,db.period()]"));
+                    string beforeCopy=Directory.GetFiles(oldBackups,"*-avant-reset.json").Single();
+                    if(File.ReadAllText(beforeCopy)!=beforeReset)throw new Exception("Copie avant reset incorrecte");
+                    await js("$('g').value=1;choisirResultat('itm');$('f-save').click()");
+                    await Task.Delay(450);
+                    view.CoreWebView2.Reload();await Task.Delay(1500);
+                    if(await js("list.length===1 && replay(chrono()).br===50.75 && done.has(3) && prog().recent.length===1 && archiveRows().length===3")!="true")
+                        throw new Exception("Reprise Windows après réinitialisation incorrecte");
+                    await js("go('tournois');$('bank-reset').click();$('bank-remove').click();$('bank-submit').click();$('bank-submit').click()");
+                    await Task.Delay(700);
+                    if(await js("list.length===0 && replay([]).br===0 && archiveRows().length===3 && done.has(3)")!="true")
+                        throw new Exception("Effacement ciblé incorrect");
+                    await js("restaurerCopie('"+Path.GetFileName(beforeCopy)+"')");
+                    await Task.Delay(1600);
+                    if(File.ReadAllText(carnet)!=beforeReset || await js("list.length===3 && done.has(3) && !db.period().archives.length")!="true")
+                        throw new Exception("Restauration avant reset incorrecte");
+                    Console.WriteLine("16 Windows : conflit refusé, copie vérifiée, 50,75 après relance, effacement à 0 et restauration OK");
                     File.WriteAllText(carnet,"{BROKEN");
                     view.CoreWebView2.Reload();
                     await Task.Delay(1650);

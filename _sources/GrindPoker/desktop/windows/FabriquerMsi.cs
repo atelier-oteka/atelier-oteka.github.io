@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
@@ -46,7 +46,7 @@ class FabriquerMsi {
         uint s;Check(MsiGetSummaryInformation(db,null,12,out s));
         try {
             Check(MsiSummaryInfoSetProperty(s,2,30,0,IntPtr.Zero,"Installation de GrindPoker"));
-            Check(MsiSummaryInfoSetProperty(s,3,30,0,IntPtr.Zero,"GrindPoker 1.0.2"));
+            Check(MsiSummaryInfoSetProperty(s,3,30,0,IntPtr.Zero,"GrindPoker 1.2.0"));
             Check(MsiSummaryInfoSetProperty(s,4,30,0,IntPtr.Zero,"L'Atelier d'Oteka"));
             Check(MsiSummaryInfoSetProperty(s,7,30,0,IntPtr.Zero,"x64;1036"));
             Check(MsiSummaryInfoSetProperty(s,9,30,0,IntPtr.Zero,Guid.NewGuid().ToString("B").ToUpperInvariant()));
@@ -61,9 +61,10 @@ class FabriquerMsi {
         Check(MsiOpenDatabase(output,new IntPtr(3),out db));
         try {
             Table("Property", new[]{"`Property` CHAR(72) NOT NULL","`Value` CHAR(0) NOT NULL LOCALIZABLE"},"Property");
-            Prop("ProductName","Grind Poker");Prop("ProductVersion","1.0.2");Prop("Manufacturer","L'Atelier d'Oteka");
+            Prop("ProductName","Grind Poker");Prop("ProductVersion","1.2.0");Prop("Manufacturer","L'Atelier d'Oteka");
             Prop("ProductLanguage","1036");Prop("ProductCode","{8A709C9A-EA0A-4946-91C2-A3AF45E81162}");Prop("UpgradeCode","{772FAC6F-FEFB-4C9B-8DFD-C380EBE7A67D}");
-            Prop("ARPNOMODIFY","1");Prop("ARPURLINFOABOUT","https://atelier-oteka.github.io/");Prop("ARPPRODUCTICON","GrindPokerIcon");
+            const string iconName="GrindPoker111.ico";
+            Prop("ARPNOMODIFY","1");Prop("ARPURLINFOABOUT","https://atelier-oteka.github.io/");Prop("ARPPRODUCTICON",iconName);
             Table("Directory",new[]{"`Directory` CHAR(72) NOT NULL","`Directory_Parent` CHAR(72)","`DefaultDir` CHAR(255) NOT NULL LOCALIZABLE"},"Directory");
             string[] dirs={"TARGETDIR||SourceDir","LocalAppDataFolder|TARGETDIR|.","DesktopFolder|TARGETDIR|.","ProgramMenuFolder|TARGETDIR|.","UserPrograms|LocalAppDataFolder|Programs","INSTALLDIR|UserPrograms|GrindPoker"};
             foreach(string d in dirs){var p=d.Split('|');Row("Directory","Directory,Directory_Parent,DefaultDir",p[0],p[1]==""?null:p[1],p[2]);}
@@ -85,9 +86,9 @@ class FabriquerMsi {
             Table("Media",new[]{"`DiskId` SHORT NOT NULL","`LastSequence` SHORT NOT NULL","`DiskPrompt` CHAR(64) LOCALIZABLE","`Cabinet` CHAR(255)","`VolumeLabel` CHAR(32)","`Source` CHAR(72)"},"DiskId");
             Row("Media","DiskId,LastSequence,Cabinet",1,4,"#payload.cab");
             Row("_Streams","Name,Data","payload.cab",new Blob(cab));
-            Table("Icon",new[]{"`Name` CHAR(72) NOT NULL","`Data` OBJECT NOT NULL"},"Name");Row("Icon","Name,Data","GrindPokerIcon",new Blob(Path.GetFullPath(args[3])));
+            Table("Icon",new[]{"`Name` CHAR(72) NOT NULL","`Data` OBJECT NOT NULL"},"Name");Row("Icon","Name,Data",iconName,new Blob(Path.GetFullPath(args[3])));
             Table("Shortcut",new[]{"`Shortcut` CHAR(72) NOT NULL","`Directory_` CHAR(72) NOT NULL","`Name` CHAR(128) NOT NULL LOCALIZABLE","`Component_` CHAR(72) NOT NULL","`Target` CHAR(72) NOT NULL","`Arguments` CHAR(255)","`Description` CHAR(255) LOCALIZABLE","`Hotkey` SHORT","`Icon_` CHAR(72)","`IconIndex` SHORT","`ShowCmd` SHORT","`WkDir` CHAR(72)"},"Shortcut");
-            foreach(string dest in new[]{"DesktopFolder","ProgramMenuFolder"})Row("Shortcut","Shortcut,Directory_,Name,Component_,Target,Description,WkDir",dest,dest,"GRINDPOK|Grind Poker","AppFile","[#AppFile]","Grind Poker","INSTALLDIR");
+            foreach(string dest in new[]{"DesktopFolder","ProgramMenuFolder"})Row("Shortcut","Shortcut,Directory_,Name,Component_,Target,Description,WkDir,Icon_,IconIndex",dest,dest,"GRINDPOK|Grind Poker","AppFile","[#AppFile]","Grind Poker","INSTALLDIR",iconName,0);
             Table("RemoveRegistry",new[]{"`RemoveRegistry` CHAR(72) NOT NULL","`Root` SHORT NOT NULL","`Key` CHAR(255) NOT NULL","`Name` CHAR(255)","`Component_` CHAR(72) NOT NULL"},"RemoveRegistry");
             Row("RemoveRegistry","RemoveRegistry,Root,Key,Name,Component_","LegacyEntry",1,@"Software\Microsoft\Windows\CurrentVersion\Uninstall\GrindPoker","-","AppFile");
             Table("RemoveFile",new[]{"`FileKey` CHAR(72) NOT NULL","`Component_` CHAR(72) NOT NULL","`FileName` CHAR(255) LOCALIZABLE","`DirProperty` CHAR(72) NOT NULL","`InstallMode` SHORT NOT NULL"},"FileKey");

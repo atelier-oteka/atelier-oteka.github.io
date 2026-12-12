@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -14,8 +14,8 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: AssemblyTitle("GrindPoker")]
 [assembly: AssemblyCompany("L'Atelier d'Oteka")]
 [assembly: AssemblyProduct("GrindPoker")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
-[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 internal sealed class GrindPoker : Form {
     const string Origin = "https://127.0.0.1";
@@ -77,13 +77,30 @@ internal sealed class GrindPoker : Form {
             && Convert.ToDouble(value) >= 0 && Convert.ToDouble(value) < 90071992547409d;
     }
 
-    void ValidateNotebook(string text) {
-        var data = Parse(text);
+    static int EvalNumber(Dictionary<string,object> row, string key, int min, int max) {
+        object value;
+        if (!row.TryGetValue(key,out value) || !(value is int) || (int)value < min || (int)value > max)
+            throw new InvalidDataException("Évaluation invalide.");
+        return (int)value;
+    }
+
+    static void ValidateEvaluation(object value) {
+        var row = value as Dictionary<string,object>;
+        object date;
+        DateTime day;
+        if (row == null || !row.TryGetValue("date",out date)
+            || !DateTime.TryParseExact(date as string,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,out day))
+            throw new InvalidDataException("Date d’évaluation invalide.");
+        int total = EvalNumber(row,"tot",1,Int32.MaxValue);
+        EvalNumber(row,"ok",0,total);
+        EvalNumber(row,"score",0,100);
+        EvalNumber(row,"lv",0,4);
+    }
+
+    static void ValidateSessions(object source) {
         object field;
-        if (data.Count > 0 && !data.ContainsKey("sessions") && !data.ContainsKey("progress"))
-            throw new InvalidDataException();
-        if (data.TryGetValue("sessions", out field)) {
-            var sessions = field as Dictionary<string, object>;
+            var sessions = source as Dictionary<string, object>;
             if (sessions == null) throw new InvalidDataException();
             foreach (var value in sessions.Values) {
                 var row = value as Dictionary<string, object>;
@@ -94,6 +111,35 @@ internal sealed class GrindPoker : Form {
                     || !row.TryGetValue("buyin", out field) || !IsAmount(field)
                     || !row.TryGetValue("gain", out field) || !IsAmount(field))
                     throw new InvalidDataException();
+            }
+    }
+
+    static void ValidatePeriod(Dictionary<string,object> period) {
+        object capital, id;
+        if (period == null || !period.TryGetValue("capitalCents",out capital)
+            || !(capital is int || capital is long) || Convert.ToInt64(capital)<0
+            || Convert.ToInt64(capital)>9007199254740991L
+            || !period.TryGetValue("id",out id) || String.IsNullOrEmpty(id as string))
+            throw new InvalidDataException("Capital ou période invalide.");
+    }
+
+    void ValidateNotebook(string text) {
+        var data = Parse(text);
+        object field;
+        if (data.Count > 0 && !data.ContainsKey("sessions") && !data.ContainsKey("progress"))
+            throw new InvalidDataException();
+        if (data.TryGetValue("sessions",out field)) ValidateSessions(field);
+        if (data.TryGetValue("bankroll",out field)) {
+            var current=field as Dictionary<string,object>;
+            ValidatePeriod(current);
+            if (!current.TryGetValue("archives",out field) || !(field is object[])) throw new InvalidDataException();
+            foreach (var item in (object[])field) {
+                var previous=item as Dictionary<string,object>;
+                ValidatePeriod(previous);
+                DateTime moment;
+                if (!previous.TryGetValue("closedAt",out field) || !DateTime.TryParse(field as string,out moment)
+                    || !previous.TryGetValue("sessions",out field)) throw new InvalidDataException();
+                ValidateSessions(field);
             }
         }
         if (data.TryGetValue("progress", out field)) {
@@ -112,6 +158,8 @@ internal sealed class GrindPoker : Form {
             if (stats == null) throw new InvalidDataException();
             foreach (string key in new[]{"recent","evals","misses"})
                 if (stats.TryGetValue(key, out field) && !(field is object[])) throw new InvalidDataException();
+            if (stats.TryGetValue("evals",out field))
+                foreach (var evaluation in (object[])field) ValidateEvaluation(evaluation);
             foreach (string key in new[]{"days","cats","free"})
                 if (stats.TryGetValue(key, out field) && !(field is Dictionary<string, object>)) throw new InvalidDataException();
         }
@@ -161,6 +209,36 @@ internal sealed class GrindPoker : Form {
         return name;
     }
 
+    static string Revision(string text) {
+        using(var sha=System.Security.Cryptography.SHA256.Create())
+            return Convert.ToBase64String(sha.ComputeHash(Utf8.GetBytes(text)));
+    }
+
+    string CurrentNotebook() {
+        try { return ReadJson(Notebook); }
+        catch (FileNotFoundException) { return "{}"; }
+        catch (DirectoryNotFoundException) { return "{}"; }
+    }
+
+    // Sauvegarder même un premier carnet vide. Une copie non relue ne permet jamais la bascule.
+    void ResetBankroll(string next, string revision) {
+        string original=CurrentNotebook();
+        if (revision!=Revision(original)) throw new InvalidDataException("Carnet modifié.");
+        ValidateNotebook(next);
+        Directory.CreateDirectory(Backups);
+        string name=NewBackupName().Replace(".json","-avant-reset.json");
+        string copy=Path.Combine(Backups,name);
+        string temporary=copy+".tmp";
+        try {
+            File.WriteAllText(temporary,original,Utf8);
+            if (ReadJson(temporary)!=original || CurrentNotebook()!=original)
+                throw new InvalidDataException("Échec du contrôle de la copie.");
+            File.Move(temporary,copy);
+        } finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        Save(next);
+        lastBackup=DateTime.UtcNow;
+    }
+
     string ReadJson(string path) {
         string text = File.ReadAllText(path, Utf8); ValidateNotebook(text); return text;
     }
@@ -171,7 +249,7 @@ internal sealed class GrindPoker : Form {
         int code = 200;
         Stream body = null;
         string contentType = "application/json; charset=utf-8";
-        string result = "{}";
+        string result = "{}", revision=null;
         try {
             switch (req.Method + " " + path) {
             case "GET /index.html":
@@ -181,12 +259,24 @@ internal sealed class GrindPoker : Form {
                 contentType = path == "/index.html" ? "text/html; charset=utf-8" : "image/svg+xml";
                 break;
             case "GET /api/donnees":
-                try { result = ReadJson(Notebook); } catch (FileNotFoundException) {} catch (DirectoryNotFoundException) {}
+                result=CurrentNotebook();
+                revision=Revision(result);
+                break;
+            case "POST /api/bankroll":
+                using (var reader = new StreamReader(req.Content, Utf8)) {
+                    string next=reader.ReadToEnd();
+                    ResetBankroll(next,req.Headers.GetHeader("X-Carnet"));
+                    revision=Revision(next);
+                }
                 break;
             case "PUT /api/donnees":
                 // Ne jamais remplacer automatiquement un carnet devenu illisible depuis son ouverture.
                 if (File.Exists(Notebook)) ReadJson(Notebook);
-                using (var reader = new StreamReader(req.Content, Utf8)) Save(reader.ReadToEnd());
+                using (var reader = new StreamReader(req.Content, Utf8)) {
+                    string next=reader.ReadToEnd();
+                    Save(next);
+                    revision=Revision(next);
+                }
                 if (DateTime.UtcNow - lastBackup >= TimeSpan.FromMinutes(15)) {
                     try { Backup(); lastBackup = DateTime.UtcNow; }
                     catch (IOException) { /* Le carnet est déjà enregistré. La copie sera retentée. */ }
@@ -214,7 +304,7 @@ internal sealed class GrindPoker : Form {
             }
         } catch (FileNotFoundException) { code = 404; } catch (Exception) { code = 500; }
         if (body == null) body = new MemoryStream(Utf8.GetBytes(code == 200 ? result : "{}"));
-        e.Response = view.CoreWebView2.Environment.CreateWebResourceResponse(body, code, code == 200 ? "OK" : "Erreur", "Content-Type: " + contentType + "\r\nCache-Control: no-store");
+        e.Response = view.CoreWebView2.Environment.CreateWebResourceResponse(body, code, code == 200 ? "OK" : "Erreur", "Content-Type: " + contentType + "\r\nCache-Control: no-store"+(revision==null?"":"\r\nX-Carnet: "+revision));
     }
 }
 

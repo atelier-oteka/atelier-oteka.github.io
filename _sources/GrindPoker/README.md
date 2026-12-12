@@ -16,7 +16,8 @@ Trois outils dans une seule application :
 ```
 index.html      L'application entière : HTML + CSS + JS vanilla, sans dépendance
 logo.svg        Logo (pique doré et courbe de bankroll sur tapis vert)
-logo-512.png    Logo en 512 px, source de l'icône du .exe
+logo-512.png    Aperçu du jeton vert et or en 512 px
+desktop/icon.ico Icône Windows du logiciel, de l’installateur et des raccourcis (16 à 256 px)
 grind-poker.png Capture de l'application (1600 × 900)
 desktop/        Enveloppe Windows : application + API du carnet, moteur WebView2
   installateur/ Installateur : raccourcis, registre, désinstallation
@@ -37,11 +38,21 @@ Une petite couche commune (`useCap`, en tête du script) choisit où ranger les 
 
 Le logiciel range tout dans un fichier : `%APPDATA%\GrindPoker\carnet.json`. Des copies datées sont prises dans `sauvegardes\`, au plus une par quart d'heure, et les vingt dernières sont gardées. N'importe quelle copie se restaure depuis l'onglet Tournois.
 
+### Nouvelle bankroll
+
+Dans **Tournois → Réinitialiser la bankroll**, saisis le nouveau capital, y compris 0 €. Choisis **Conserver dans les archives** ou **Effacer cette période**. Clique sur **Vérifier**, relis le solde et le nombre de tournois, puis confirme. Une copie est créée et contrôlée avant le changement. Une erreur de sauvegarde bloque l’opération.
+
+La nouvelle période repart sans tournoi. Le capital ne compte pas comme un gain. Les cours, évaluations et entraînements restent inchangés. **Tournois → Archives** permet de consulter et d’exporter les anciennes périodes conservées.
+
+**Tournois → Sauvegardes** permet de restaurer le carnet entier, progression comprise. Sous Windows, la copie porte la mention « Avant réinitialisation ». Le navigateur hors ligne conserve la dernière copie créée avant une réinitialisation ou une restauration.
+
 ## Installation sur Windows 10 ou 11 (64 bits)
 
-Conserver une copie du dossier `%APPDATA%\GrindPoker`, fermer le logiciel puis lancer `GrindPoker-Installation-1.0.2.exe`. L’installation crée les raccourcis du Bureau et du menu Démarrer. La mise à jour depuis la version 1.0.1 conserve le carnet et les copies de sauvegarde. Le logiciel utilise Microsoft Edge WebView2 Runtime.
+Conserver une copie du dossier `%APPDATA%\GrindPoker`, fermer le logiciel puis lancer `GrindPoker-Installation-1.2.0.exe`. L’installation crée les raccourcis du Bureau et du menu Démarrer. La version 1.2.0 lit les anciens carnets au même emplacement. Après réinitialisation, utiliser la 1.2.0 ou une version ultérieure pour tenir compte du nouveau capital. Le logiciel utilise Microsoft Edge WebView2 Runtime.
 
-[Télécharger Grind Poker 1.0.2 pour Windows](https://atelier-oteka.github.io/telechargements/GrindPoker-Installation-1.0.2.exe)
+[Version publique de Grind Poker pour Windows](https://atelier-oteka.github.io/grind-poker.html)
+
+Le bouton en forme de lune ou de soleil change le thème. Dans Tournois, les onglets donnent accès aux résultats, aux mains et aux sauvegardes Windows. À la table, Échap met en pause ou reprend la main. Les chiffres affichés à côté des actions permettent de répondre au clavier.
 
 Pour jouer dans le navigateur, ouvrir `index.html`. Les données de ce mode sont enregistrées dans le navigateur utilisé.
 
@@ -60,9 +71,9 @@ Le dossier `desktop` contient également l’ancienne enveloppe Go et son script
 
 ## Vérifier la version
 
-Depuis la racine des sources, avec Node.js et Playwright disponibles, lancer `node tests/regress.cjs` puis `node tests/test.cjs`. La variable facultative `POKER_BROWSER` indique le chemin du navigateur Chromium. Les tests utilisent des données fictives.
+Depuis la racine des sources, avec Node.js et Playwright disponibles, lancer `node tests/regress.cjs`, `node tests/test.cjs`, `node tests/fiabilite.cjs`, `node tests/parcours.cjs` et `node tests/ui.cjs`. La variable facultative `POKER_BROWSER` indique le chemin du navigateur Chromium. Les tests utilisent des données fictives.
 
-Sous Windows, `tests/verifier-windows.ps1` accepte le chemin du dossier des quatre fichiers installés dans le paramètre `-Dossier`. Il vérifie la lecture et la restauration dans un profil temporaire distinct du carnet personnel.
+Lancer également `node tests/bankroll.cjs` pour contrôler les deux modes de réinitialisation, l’annulation, les montants invalides, l’échec de sauvegarde, l’export et la restauration. Sous Windows, `tests/verifier-windows.ps1` accepte le chemin du dossier des quatre fichiers installés dans le paramètre `-Dossier`. Il vérifie les réinitialisations et la restauration dans un profil temporaire distinct du carnet personnel.
 
 ## Limites
 

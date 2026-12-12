@@ -3,6 +3,39 @@
 Numérotation : `majeure.mineure.corrective`.
 Majeure = changement de principe, mineure = nouveauté, corrective = correction.
 
+## 1.2.0 — 12 décembre 2026
+
+- Nouveau capital personnalisable au centime dans Tournois, avec récapitulatif et confirmation.
+- Archivage par défaut ou effacement des tournois de la période active. Consultation et export CSV par archive.
+- Sauvegarde vérifiée avant le changement. Sur Windows, une modification du carnet entre la lecture et la confirmation bloque la réinitialisation.
+- Calcul du palier et de la courbe depuis le nouveau capital. La progression pédagogique est conservée.
+
+## 1.1.2 — 12 décembre 2026
+
+- Pause cohérente sur tous les écrans après trois journées de jeu perdantes, jusqu’à la fin du lendemain. La saisie reste accessible.
+- Ajouts dans deux onglets préservés et modifications conflictuelles signalées en mode navigateur.
+- Confirmation des victoires sans gain et mention du lot non monétaire dans l’historique et le CSV.
+- Pots calculés à partir des engagements. Conservation du pot initial pendant chaque tour de mises.
+- Harmonisation du scénario 18, des erreurs à rejouer et de la défense de grosse blinde avec le guide. Détail du calcul de la cote brute.
+- Quiz final conservé entre les écrans. Chrono de l’École synchronisé avec le réglage de la table. Annulation du passage automatique après changement manuel de main.
+
+## 1.1.1 — Version de travail du 12 décembre 2026
+
+- Nouveau jeton vert et or pour les raccourcis Windows, l’application et l’installateur.
+- Validation de chaque évaluation avant restauration et prise en charge des anciens carnets.
+- Reprise des écritures de progression en attente sur Windows et bouton de nouvel essai. Une restauration volontaire annule la reprise.
+- Fermeture du formulaire quand le tournoi en cours de modification est supprimé. Retour au brouillon après modification, suppression ou annulation.
+- Enregistrement du bilan dès la vingtième décision, avant l’ouverture du résultat.
+
+## 1.1.0 — 2026-12-12
+
+- Nouvelle navigation, version affichée, thèmes clair et sombre mémorisés sur le PC.
+- Tableau de bord avec courbe filtrable, prochain palier, objectif du jour et reprise du cours.
+- Saisie avec résultat net avant validation, recherche dans l’historique, filtre par résultat et accès séparé aux sauvegardes.
+- Statistiques de la période et répartition des résultats, avec repérage du palier actuel dans les règles.
+- Sommaire des cours et navigation dans les grilles avec les flèches du clavier.
+- Table avec pause manuelle (Échap), raccourcis de décision et onglet de progression.
+
 ## 1.0.2 — 2026-12-12
 
 - Si le carnet est illisible, les sauvegardes restent accessibles. La restauration conserve l’ancien fichier et reprend la progression de la copie choisie.

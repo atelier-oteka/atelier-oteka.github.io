@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -7,8 +7,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Installation de GrindPoker")]
 [assembly: AssemblyProduct("GrindPoker")]
 [assembly: AssemblyCompany("L'Atelier d'Oteka")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 class Installer {
     [System.Runtime.InteropServices.DllImport("msi.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
@@ -17,7 +17,7 @@ class Installer {
 
     [STAThread]
     static int Main() {
-        const string title = "Grind Poker 1.0.2";
+        const string title = "Grind Poker 1.2.0";
         if (!Environment.Is64BitOperatingSystem) {
             MessageBox.Show("Cette version nécessite Windows 64 bits.", title);
             return 1;
@@ -34,7 +34,7 @@ class Installer {
             string options = MsiQueryProductState(ProductCode) == 5 ? " REINSTALL=ALL REINSTALLMODE=vomus" : "";
             string cache = Path.Combine(local, "GrindPoker", "Installation");
             Directory.CreateDirectory(cache);
-            string msi = Path.Combine(cache, "GrindPoker-1.0.2.msi");
+            string msi = Path.Combine(cache, "GrindPoker-1.2.0.msi");
             string tmp = Path.Combine(cache, Guid.NewGuid() + ".tmp");
             try {
                 using (Stream src = Assembly.GetExecutingAssembly().GetManifestResourceStream("GrindPoker.msi"))
