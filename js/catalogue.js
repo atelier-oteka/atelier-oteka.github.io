@@ -68,6 +68,10 @@ reinitialiser.addEventListener("click", () => {
 });
 afficher();
 for (const zone of document.querySelectorAll("[data-interactif]")) zone.hidden = false;
-if (location.hash === "#fiche-mma-manager" && document.getElementById("fiche-born2fight")) {
-  location.replace("#fiche-born2fight");
+const ancienneFiche = new Map([
+  ["#fiche-mma-manager", "fiche-born2fight"],
+  ["#fiche-le-dernier-chasseur", "fiche-ludory"]
+]).get(location.hash);
+if (ancienneFiche && document.getElementById(ancienneFiche)) {
+  location.replace("#" + ancienneFiche);
 }
