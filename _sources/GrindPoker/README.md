@@ -86,4 +86,4 @@ Usage personnel et gratuit. Grind Poker aide à apprendre, il ne garantit aucun 
 
 ---
 
-Fait par Franck — [L'Atelier d'Oteka](https://atelier-oteka.github.io/)
+Fait par Oteka — [L'Atelier d'Oteka](https://atelier-oteka.github.io/)
