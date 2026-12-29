@@ -21,6 +21,7 @@ Chaque fiche présente une création et ses fonctionnalités. La page des télé
 | [Grind Poker](https://atelier-oteka.github.io/grind-poker.html) | Suivre sa bankroll et s’entraîner au poker. |
 | [Ludory](https://atelier-oteka.github.io/ludory.html) | Lire et créer des livres dont vous êtes le héros. |
 | [Mainscope](https://atelier-oteka.github.io/mainscope.html) | Étudier des décisions de tournoi au Texas Hold’em. |
+| [Mes séances](https://atelier-oteka.github.io/mes-seances.html) | Suivre ses séances de sport et sa progression sur Android. |
 | [Myia](https://atelier-oteka.github.io/myia.html) | Découvrir l’IA avec des exercices et des quiz. |
 | [Optimeo](https://atelier-oteka.github.io/optimeo.html) | Examiner les performances de son PC et ajuster ses réglages. |
 
