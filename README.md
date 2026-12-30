@@ -34,4 +34,5 @@ Ouvrir `index.html` dans un navigateur pour prévisualiser le site. Les pages HT
 1. Déposer l’installateur avec son numéro de version dans `telechargements/` ou joindre le fichier à une [publication GitHub](https://github.com/atelier-oteka/atelier-oteka.github.io/releases). Conserver les liens des anciennes versions.
 2. Mettre à jour la carte dans `index.html`, la fiche du projet et `telechargements.html`. Vérifier le lien, la version, la taille et la date. Sur l’accueil, afficher l’heure de Paris avec le décalage UTC dans l’attribut `datetime`.
 3. Actualiser l’historique, les libellés accessibles et les données structurées JSON-LD. Pour une nouvelle fiche, ajouter son adresse à `sitemap.xml` et vérifier les compteurs.
+   Pour Mes séances, lancer `android/publier.sh` depuis son dépôt : il dépose l’APK et les fichiers de `maj/mes-seances/`, lus par l’application à chaque ouverture. Ne pas les modifier à la main, leur signature serait refusée.
 4. Tester la recherche, les filtres et les boutons sur ordinateur et mobile. Après publication, comparer l’empreinte SHA-256 du téléchargement public avec celle du fichier original.
